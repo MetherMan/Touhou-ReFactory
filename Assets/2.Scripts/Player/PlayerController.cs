@@ -24,8 +24,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        inputX = (int)Input.GetAxisRaw("Horizontal");
-        inputY = (int)Input.GetAxisRaw("Vertical");
+        Vector2 moveInput = GameInput.Move.ReadValue<Vector2>();
+        inputX = moveInput.x;
+        inputY = moveInput.y;
 
         if (inputX < 0)
             animator.SetInteger(MoveAnimation, -1);

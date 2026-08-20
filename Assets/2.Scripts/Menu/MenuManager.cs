@@ -14,9 +14,16 @@ public class MenuManager : MonoBehaviour
     private RectTransform arrowRect;
     private Vector2[] menuPositions; 
     private bool isReady;
+    private InputRebindOverlay rebindOverlay;
 
     private void Start()
     {
+        rebindOverlay = GetComponent<InputRebindOverlay>();
+        if (rebindOverlay == null)
+        {
+            rebindOverlay = gameObject.AddComponent<InputRebindOverlay>();
+        }
+
         if (selectionArrow == null || menuOptions == null || menuOptions.Length == 0)
         {
             Debug.LogError("[MenuManager] menuOptions와 selectionArrow를 인스펙터에 설정해야 합니다.");
@@ -42,19 +49,20 @@ public class MenuManager : MonoBehaviour
 
     private void Update()
     {
-        if (!isReady) return;
+        if (!isReady || (rebindOverlay != null && rebindOverlay.IsOpen)) return;
 
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        Vector2 navigation = GameInput.Navigate.ReadValue<Vector2>();
+        if (GameInput.Navigate.WasPressedThisFrame() && navigation.y > 0f)
         {
             currentSelection = CyclicSelection.Move(currentSelection, -1, menuOptions.Length);
             UpdateSelectionUI();
         }
-        else if (Input.GetKeyDown(KeyCode.DownArrow))
+        else if (GameInput.Navigate.WasPressedThisFrame() && navigation.y < 0f)
         {
             currentSelection = CyclicSelection.Move(currentSelection, 1, menuOptions.Length);
             UpdateSelectionUI();
         }
-        else if (Input.GetKeyDown(KeyCode.Z))
+        else if (GameInput.Submit.WasPressedThisFrame())
         {
             OnSelect();
         }

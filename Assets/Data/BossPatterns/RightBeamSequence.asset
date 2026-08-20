@@ -1,0 +1,265 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0234d58120114fbe8ab3083859035484, type: 3}
+  m_Name: RightBeamSequence
+  m_EditorClassIdentifier:
+  patterns:
+  - startDelay: 0
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.03
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.05
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.07
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.09
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.11
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.13
+    patternType: 2
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0.2
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 0}
+      beamBulletCount: 0
+      beamBulletSpeed: 0
+      bulletSpawnDelay: 0
+      bulletOffsets: []
+      bulletSpacing: 0
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 0
+      beamCount: 1
+      startAngle: 0
+      endAngle: 270
+      useLaserAngleStep: 0
+      laserBeamCount: 25
+      laserAngleStep: 5
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 0}
+    repeatCount: 1
+  - startDelay: 0.02
+    patternType: 0
+    patternData:
+      patternName:
+      beamPrefab: {fileID: 8159057479190825835, guid: df795ef7e984ce94b9a701dee0aa393e, type: 3}
+      beamLength: 1
+      spawnOffset: 6.5
+      beamLifetime: 0
+      disableAnimationDuringRotation: 1
+      beamBulletPrefab: {fileID: 8522127081971420636, guid: 2c4771b15cd9ce24bb069b1809fd3f9c, type: 3}
+      beamBulletCount: 2
+      beamBulletSpeed: 1
+      bulletSpawnDelay: 0.1
+      bulletOffsets:
+      - -5
+      - -4
+      - -3
+      - -2
+      - -1
+      - 0
+      - 1
+      - 2
+      - 3
+      bulletSpacing: 0.3
+      clockwise: 0
+      rotationSpeed: 150
+      syncWithRotationSpeed: 1
+      beamCount: 25
+      startAngle: 0
+      endAngle: 260
+      useLaserAngleStep: 0
+      laserBeamCount: 30
+      laserAngleStep: 10
+      moveStartX: 0
+      moveEndX: 0
+      shootInterval: 0.05
+      delayAfterPattern: 0
+      beamFireSound: {fileID: 8300000, guid: 6d4681811ae5d734fb3910111f3a11af, type: 3}
+    repeatCount: 1
+  loopPatterns: 0

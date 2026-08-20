@@ -8,6 +8,7 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float fireRate = 0.2f;
+    [SerializeField, Min(0)] private int bulletPrewarmCount = 48;
 
     [Header("총알 개수 설정")]
     [SerializeField] private float bulletSpacing = 0.5f;
@@ -23,7 +24,6 @@ public class PlayerShooting : MonoBehaviour
     [Header("폭탄 충돌 이펙트")]
     [SerializeField] private GameObject bombHitEffectPrefab;
 
-    private readonly List<GameObject> activeBullets = new List<GameObject>();
     private readonly List<ShotSpawn> shotBuffer = new List<ShotSpawn>(7);
 
     private UIManager ui;
@@ -35,6 +35,9 @@ public class PlayerShooting : MonoBehaviour
     private void Start()
     {
         ui = UIManager.Instance != null ? UIManager.Instance : FindObjectOfType<UIManager>();
+        GameObjectPool.Prewarm(bulletPrefab, bulletPrewarmCount);
+        GameObjectPool.Prewarm(bombEffectPrefab, 1);
+        GameObjectPool.Prewarm(bombHitEffectPrefab, 8);
 
         if (bulletPrefab == null || firePoint == null)
         {
@@ -46,12 +49,11 @@ public class PlayerShooting : MonoBehaviour
     {
         HandleFireInput();
         HandleBombInput();
-        activeBullets.RemoveAll(bullet => bullet == null);
     }
 
     private void HandleFireInput()
     {
-        if (!Input.GetKey(KeyCode.Z))
+        if (!GameInput.Fire.IsPressed())
         {
             fireTimer = 0f;
             return;
@@ -69,7 +71,7 @@ public class PlayerShooting : MonoBehaviour
 
     private void HandleBombInput()
     {
-        if (Input.GetKeyDown(KeyCode.X) && !isUsingBomb)
+        if (GameInput.Bomb.WasPressedThisFrame() && !isUsingBomb)
         {
             UseBomb();
         }
@@ -104,12 +106,10 @@ public class PlayerShooting : MonoBehaviour
     private void SpawnBullet(float xOffset, float angleOffset)
     {
         Vector3 spawnPosition = firePoint.position + new Vector3(xOffset, 0f, 0f);
-        GameObject bullet = Instantiate(
+        GameObjectPool.Spawn(
             bulletPrefab,
             spawnPosition,
             Quaternion.Euler(0f, 0f, angleOffset));
-
-        activeBullets.Add(bullet);
     }
 
     private void UseBomb()
@@ -127,7 +127,7 @@ public class PlayerShooting : MonoBehaviour
 
         if (bombEffectPrefab != null)
         {
-            activeBombEffect = Instantiate(
+            activeBombEffect = GameObjectPool.Spawn(
                 bombEffectPrefab,
                 transform.position + bombOffset,
                 Quaternion.identity);
@@ -144,7 +144,7 @@ public class PlayerShooting : MonoBehaviour
         {
             if (bombHitEffectPrefab != null)
             {
-                Instantiate(bombHitEffectPrefab, enemyTransform.position, Quaternion.identity);
+                GameObjectPool.Spawn(bombHitEffectPrefab, enemyTransform.position, Quaternion.identity);
             }
         });
 
@@ -171,11 +171,11 @@ public class PlayerShooting : MonoBehaviour
         if (animator != null)
         {
             animator.SetTrigger("isBomb");
-            Destroy(projectile, 0.3f);
+            GameObjectPool.Despawn(projectile, 0.3f, true);
         }
         else
         {
-            Destroy(projectile);
+            GameObjectPool.Despawn(projectile);
         }
     }
 
@@ -190,32 +190,29 @@ public class PlayerShooting : MonoBehaviour
         if (bombAnimator != null)
         {
             bombAnimator.SetTrigger("isGone");
-            Destroy(bombEffect, 0.3f);
+            GameObjectPool.Despawn(bombEffect, 0.3f, true);
         }
         else
         {
-            Destroy(bombEffect);
+            GameObjectPool.Despawn(bombEffect);
         }
     }
 
     public void ClearAllProjectiles()
     {
-        foreach (GameObject bullet in activeBullets)
-        {
-            if (bullet != null)
-            {
-                Destroy(bullet);
-            }
-        }
-
-        activeBullets.Clear();
+        CombatRegistry.VisitPlayerProjectiles(DespawnPlayerProjectile);
         if (activeBombEffect != null)
         {
-            Destroy(activeBombEffect);
+            GameObjectPool.Despawn(activeBombEffect);
             activeBombEffect = null;
         }
 
         StopBombCoroutine();
+    }
+
+    private static void DespawnPlayerProjectile(GameObject projectile)
+    {
+        GameObjectPool.Despawn(projectile);
     }
 
     private void StopBombCoroutine()
@@ -235,7 +232,7 @@ public class PlayerShooting : MonoBehaviour
 
         if (activeBombEffect != null)
         {
-            Destroy(activeBombEffect);
+            GameObjectPool.Despawn(activeBombEffect);
             activeBombEffect = null;
         }
     }

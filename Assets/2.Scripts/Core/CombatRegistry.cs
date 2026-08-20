@@ -10,16 +10,23 @@ public static class CombatRegistry
 {
     private static readonly HashSet<MonoBehaviour> Damageables = new HashSet<MonoBehaviour>();
     private static readonly HashSet<GameObject> EnemyProjectiles = new HashSet<GameObject>();
+    private static readonly HashSet<GameObject> PlayerProjectiles = new HashSet<GameObject>();
     private static readonly List<MonoBehaviour> DamageableSnapshot = new List<MonoBehaviour>();
     private static readonly List<GameObject> ProjectileSnapshot = new List<GameObject>();
+    private static readonly List<GameObject> PlayerProjectileSnapshot = new List<GameObject>();
+
+    public static GameObject Player { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
         Damageables.Clear();
         EnemyProjectiles.Clear();
+        PlayerProjectiles.Clear();
         DamageableSnapshot.Clear();
         ProjectileSnapshot.Clear();
+        PlayerProjectileSnapshot.Clear();
+        Player = null;
     }
 
     public static void RegisterDamageable(MonoBehaviour component)
@@ -51,6 +58,38 @@ public static class CombatRegistry
         if (projectile != null)
         {
             EnemyProjectiles.Remove(projectile);
+        }
+    }
+
+    public static void RegisterPlayerProjectile(GameObject projectile)
+    {
+        if (projectile != null)
+        {
+            PlayerProjectiles.Add(projectile);
+        }
+    }
+
+    public static void UnregisterPlayerProjectile(GameObject projectile)
+    {
+        if (projectile != null)
+        {
+            PlayerProjectiles.Remove(projectile);
+        }
+    }
+
+    public static void RegisterPlayer(GameObject player)
+    {
+        if (player != null)
+        {
+            Player = player;
+        }
+    }
+
+    public static void UnregisterPlayer(GameObject player)
+    {
+        if (Player == player)
+        {
+            Player = null;
         }
     }
 
@@ -100,6 +139,32 @@ public static class CombatRegistry
         int visitedCount = 0;
 
         foreach (GameObject projectile in ProjectileSnapshot)
+        {
+            if (projectile == null)
+            {
+                continue;
+            }
+
+            visitor(projectile);
+            visitedCount++;
+        }
+
+        return visitedCount;
+    }
+
+    public static int VisitPlayerProjectiles(Action<GameObject> visitor)
+    {
+        if (visitor == null)
+        {
+            throw new ArgumentNullException(nameof(visitor));
+        }
+
+        PlayerProjectiles.RemoveWhere(projectile => projectile == null);
+        PlayerProjectileSnapshot.Clear();
+        PlayerProjectileSnapshot.AddRange(PlayerProjectiles);
+        int visitedCount = 0;
+
+        foreach (GameObject projectile in PlayerProjectileSnapshot)
         {
             if (projectile == null)
             {

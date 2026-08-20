@@ -17,6 +17,6 @@ public class PowerUpItem : MonoBehaviour
             UIManager.Instance.AddPower(powerAmount);
         }
 
-        Destroy(gameObject);
+        GameObjectPool.Despawn(gameObject);
     }
 }

@@ -18,10 +18,6 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private Image portraitImageRight;
     [SerializeField] private GameObject continueIndicator;
 
-    [Header("입력 설정")]
-    [SerializeField] private KeyCode advanceKey = KeyCode.Space;
-    [SerializeField] private KeyCode skipKey = KeyCode.X;
-
     [Header("텍스트 사운드")]
     [SerializeField] private AudioClip textSound;
 
@@ -50,7 +46,7 @@ public class DialogueManager : MonoBehaviour
     private void Update()
     {
         if (!isDialogueActive) return;
-        if (Input.GetKeyDown(advanceKey))
+        if (GameInput.DialogueAdvance.WasPressedThisFrame())
         {
             if (isTyping)
             {
@@ -61,7 +57,7 @@ public class DialogueManager : MonoBehaviour
                 AdvanceDialogue();
             }
         }
-        if (Input.GetKeyDown(skipKey))
+        if (GameInput.DialogueSkip.WasPressedThisFrame())
         {
             EndDialogue();
         }

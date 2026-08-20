@@ -21,8 +21,7 @@ public class BeamPatternSlot
 }
 public class FlandreBeamControllerBase : MonoBehaviour
 {
-    private List<GameObject> activeBeams = new List<GameObject>();
-    private List<GameObject> activeBullets = new List<GameObject>();
+    private readonly List<PooledObjectHandle> activeBeams = new List<PooledObjectHandle>();
     [Header("이동 설정")]
     [SerializeField] private Vector2 targetPosition = new Vector2(0f, 3f);
     [SerializeField] private float moveSpeed = 3f;
@@ -31,9 +30,8 @@ public class FlandreBeamControllerBase : MonoBehaviour
     [Header("애니메이터")]
     [SerializeField] private Animator animator;
 
-    [Header("빔 패턴 목록")]
-    [SerializeField] private List<BeamPatternSlot> beamPatterns;
-    [SerializeField] private bool loopPatterns = false;
+    [Header("빔 패턴 데이터 에셋")]
+    [SerializeField] private BeamPatternSequenceAsset beamPatternSequence;
 
     [Header("탄환 생성 설정")]
     [Tooltip("각 위치에서 생성할 탄환 개수 (좌우 대칭)")]
@@ -81,6 +79,21 @@ public class FlandreBeamControllerBase : MonoBehaviour
             animator = GetComponent<Animator>();
         }
 
+        if (beamPatternSequence != null)
+        {
+            foreach (BeamPatternSlot slot in beamPatternSequence.Patterns)
+            {
+                if (slot != null && slot.patternData != null)
+                {
+                    GameObjectPool.Prewarm(slot.patternData.beamPrefab,
+                        Mathf.Clamp(slot.patternData.beamCount, 0, 64));
+                    int offsetCount = slot.patternData.bulletOffsets == null ? 0 : slot.patternData.bulletOffsets.Length;
+                    int count = Mathf.Max(0, offsetCount * bulletsPerSpawn);
+                    GameObjectPool.Prewarm(slot.patternData.beamBulletPrefab, count);
+                }
+            }
+        }
+
         StartCoroutine(MoveToPositionAndStartPattern());
     }
 
@@ -115,7 +128,7 @@ public class FlandreBeamControllerBase : MonoBehaviour
     }
     private IEnumerator BeamPatternSequence()
     {
-        if (beamPatterns == null || beamPatterns.Count == 0)
+        if (beamPatternSequence == null || beamPatternSequence.Patterns.Count == 0)
         {
             yield break;
         }
@@ -125,6 +138,7 @@ public class FlandreBeamControllerBase : MonoBehaviour
             yield return null;
             float sequenceStartTime = Time.time;
 
+            IReadOnlyList<BeamPatternSlot> beamPatterns = beamPatternSequence.Patterns;
             for (int i = 0; i < beamPatterns.Count; i++)
             {
                 var slot = beamPatterns[i];
@@ -137,13 +151,13 @@ public class FlandreBeamControllerBase : MonoBehaviour
             float maxDuration = CalculateMaxPatternDuration();
             yield return new WaitForSeconds(maxDuration);
 
-        } while (loopPatterns);
+        } while (beamPatternSequence.LoopPatterns);
     }
     private float CalculateMaxPatternDuration()
     {
         float maxDuration = 0f;
 
-        foreach (var slot in beamPatterns)
+        foreach (var slot in beamPatternSequence.Patterns)
         {
             if (slot?.patternData == null) continue;
 
@@ -243,9 +257,9 @@ private IEnumerator ExecuteSingleRotatingBeam(BeamPatternData data)
         Vector2 spawnPos = bossCenter + dir * data.spawnOffset;
 
         Quaternion rotation = Quaternion.Euler(0f, 0f, data.startAngle - 90f);
-        GameObject beam = Instantiate(data.beamPrefab, spawnPos, rotation);
+        GameObject beam = GameObjectPool.Spawn(data.beamPrefab, spawnPos, rotation);
 
-        activeBeams.Add(beam);
+        activeBeams.Add(GameObjectPool.Capture(beam));
 
         if (beam == null)
         {
@@ -273,7 +287,7 @@ private IEnumerator ExecuteSingleRotatingBeam(BeamPatternData data)
 
         if (data.rotationSpeed <= 0)
         {
-            Destroy(beam);
+            GameObjectPool.Despawn(beam);
             yield break;
         }
 
@@ -305,7 +319,7 @@ private IEnumerator ExecuteSingleRotatingBeam(BeamPatternData data)
             beamAnimator.enabled = true;
         }
 
-        Destroy(beam, data.beamLifetime);
+        GameObjectPool.Despawn(beam, data.beamLifetime);
     }
 
     private void FireBeam(BeamPatternData data, float angle, Vector2 bossCenter)
@@ -329,9 +343,20 @@ private void CreateBeamWithBullets(BeamPatternData data, Vector2 direction, Vect
         if (data.beamPrefab != null)
         {
             Quaternion rotation = Quaternion.Euler(0f, 0f, angle - 90f);
-            GameObject beam = Instantiate(data.beamPrefab, spawnPos, rotation);
+            GameObject beam = GameObjectPool.Spawn(data.beamPrefab, spawnPos, rotation);
 
-            activeBeams.Add(beam);
+            if (beam == null)
+            {
+                return;
+            }
+
+            activeBeams.Add(GameObjectPool.Capture(beam));
+
+            FlandreBeam beamScript = beam.GetComponent<FlandreBeam>();
+            if (beamScript != null)
+            {
+                beamScript.DisableAutoDestroy();
+            }
 
             if (data.disableAnimationDuringRotation)
             {
@@ -342,10 +367,10 @@ private void CreateBeamWithBullets(BeamPatternData data, Vector2 direction, Vect
                 }
             }
 
-            Destroy(beam, 1f);
+            GameObjectPool.Despawn(beam, 1f);
         }
 
-        if (data.beamBulletPrefab != null && data.bulletOffsets.Length > 0)
+        if (data.beamBulletPrefab != null && data.bulletOffsets != null && data.bulletOffsets.Length > 0)
         {
             for (int i = 0; i < data.bulletOffsets.Length; i++)
             {
@@ -389,9 +414,11 @@ private void CreateBeamWithBullets(BeamPatternData data, Vector2 direction, Vect
 
     private void SpawnSingleBullet(BeamPatternData data, Vector2 position, float angle)
     {
-        GameObject bulletObj = Instantiate(data.beamBulletPrefab, position, Quaternion.Euler(0, 0, angle - 90f));
-
-        activeBullets.Add(bulletObj);
+        GameObject bulletObj = GameObjectPool.Spawn(data.beamBulletPrefab, position, Quaternion.Euler(0, 0, angle - 90f));
+        if (bulletObj == null)
+        {
+            return;
+        }
 
         if (Time.time - lastBulletSoundTime >= bulletSoundCooldown)
         {
@@ -472,23 +499,13 @@ private void CreateBeamWithBullets(BeamPatternData data, Vector2 direction, Vect
     {
         StopAllCoroutines();
 
-        foreach (GameObject beam in activeBeams)
+        foreach (PooledObjectHandle beam in activeBeams)
         {
-            if (beam != null)
-            {
-                Destroy(beam);
-            }
+            beam.Despawn();
         }
         activeBeams.Clear();
 
-        foreach (GameObject bullet in activeBullets)
-        {
-            if (bullet != null)
-            {
-                Destroy(bullet);
-            }
-        }
-        activeBullets.Clear();
+        CombatRegistry.VisitEnemyProjectiles(DespawnEnemyProjectile);
     }
     private void OnDestroy()
     {
@@ -496,7 +513,11 @@ private void CreateBeamWithBullets(BeamPatternData data, Vector2 direction, Vect
     }
     private void LateUpdate()
     {
-        activeBeams.RemoveAll(b => b == null);
-        activeBullets.RemoveAll(b => b == null);
+        activeBeams.RemoveAll(handle => !handle.IsValid);
+    }
+
+    private static void DespawnEnemyProjectile(GameObject projectile)
+    {
+        GameObjectPool.Despawn(projectile);
     }
 }

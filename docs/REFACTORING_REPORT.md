@@ -2,116 +2,78 @@
 
 ## 목표
 
-기존 Unity 2D 탄막 슈팅의 플레이 경험과 프리팹 연결을 유지하면서 성능, 결합도, 런타임 안전성, 테스트 가능성을 개선했습니다. 지원 대상인 111퍼센트 슈퍼드리머 게임 클라이언트 인턴 공고가 Unity 경험과 피드백 수용, 게임 제작 열정을 강조한다는 점을 고려해 게임플레이 코드의 실제 문제 해결 과정을 중심으로 정리했습니다.
+플레이 가능한 프로토타입을 유지보수·확장·검증 가능한 포트폴리오 코드로 바꾸는 것이 목표였습니다. 단순히 클래스를 나누는 데 그치지 않고, 기존 구조에서 실제 비용과 버그가 생기는 지점을 찾고 Unity 실행 결과로 검증했습니다.
 
-공고: https://linkareer.com/activity/342645
+## Before → After
 
-## 결과 요약
-
-| 영역 | 변경 전 | 변경 후 | 구체적 이득 |
+| 영역 | Before | After | 결과 |
 |---|---|---|---|
-| 폭탄 대상 탐색 | 태그로 씬 전체 검색 | 활성 전투 대상 레지스트리 | 폭탄 1회당 최대 31회의 씬 전체 검색 제거 |
-| 피해 처리 | 탄환이 EnemyHealth와 Boss를 직접 구분 | IEnemyDamageable 계약 | 새 적 타입 추가 시 탄환 수정 불필요, 중복 피해 위험 감소 |
-| 보스 페이즈 | 매 프레임 Player 태그 검색과 GetComponent | 초기화 때 PlayerHealth 캐시 | 프레임 반복 검색 제거 |
-| 카메라 참조 | 투사체/적 이동 중 Camera.main 반복 조회 | Awake/Start에서 캐시 | 핫 패스의 태그 기반 카메라 조회 제거 |
-| 플레이어 사격 | 파워 구간별 SpawnBullet 호출 나열 | PlayerShotPattern 계산기 | 경계값 테스트 가능, 규칙 수정 지점 단일화 |
-| 편대 생성 | WaveManager 내부 switch 계산 | WaveFormationCalculator | 좌표 계산 독립 테스트, WaveManager 책임 축소 |
-| UI 목숨 표시 | Update에서 매 프레임 폴링 | LivesChanged 이벤트 | 실제 변경 시에만 UI 갱신 |
-| 오디오 | SoundManager/BGMManager 모두 BGM 처리 | SFX/BGM 책임 분리 | AudioSource 중복과 페이드 코루틴 경쟁 방지 |
-| 대화 입력 | 타이핑 중 완료 분기가 실행 불가능 | 입력 조건 순서 수정 | 타이핑 중 Space로 즉시 문장 완성 가능 |
-| 보스 피해 | 리스폰 판정보다 HP 감소가 먼저 실행 | 무적 판정 후 피해 계산 | HP 0 뒤 사망 처리가 누락될 수 있던 버그 방지 |
-| 드롭/싱글턴 | 중복 사망과 null 프리팹 위험 | 사망 가드, null-safe Spawn | 중복 점수·드롭 및 Instantiate(null) 방지 |
-| 검증 | 자동 테스트 없음 | EditMode 19개 케이스 | 파워 경계, 편대, 메뉴 순환, 레지스트리 회귀 검증 |
+| 탄막 수명 | 반복 Instantiate/Destroy | 공용 풀 + Prewarm | warm 구간 Instantiate 200 → 0 |
+| 풀 재사용 | 과거 코루틴이 재사용 객체를 조작 가능 | SpawnVersion 검사 | stale callback 차단 |
+| 봄 대상 검색 | 태그 전체 검색 | CombatRegistry | 전역 검색 제거 |
+| Wave | GameScene 내부 직렬화 데이터 | `GameWaveSequence.asset` | 17 Wave 에셋화 |
+| Boss Pattern | Prefab 내부 배열 | Pattern Sequence 에셋 | 패턴 재사용·교체 가능 |
+| 입력 | `Input.GetAxis/GetKey` | Input System 액션 | 장치 추상화·리바인딩 |
+| UI 입력 | StandaloneInputModule | InputSystemUIInputModule | 새 입력 파이프라인 통일 |
+| 테스트 | 수동 플레이 | EditMode 26 + PlayMode 6 | 규칙과 씬 통합 검증 |
+| 성능 주장 | 추정 | Profiler raw/JSON/PNG | 재현 가능한 근거 |
 
-## 상세 변경
+## 1. 전투 오브젝트 풀링
 
-### 1. CombatRegistry 도입
+`GameObjectPool`은 프리팹별 `Stack<PooledInstance>`를 관리합니다. 발사기는 예상 동시 사용량을 Prewarm하고, 전투 중에는 `Spawn/Despawn`만 호출합니다. 프리팹당 비활성 인스턴스는 최대 256개로 제한해 메모리 보존이 무한히 늘지 않게 했습니다.
 
-대상 파일:
+풀 대상이 아닌 GameObject가 `Despawn`으로 들어오면 기존 `Destroy`로 안전하게 폴백합니다. 따라서 호출부를 단계적으로 전환할 수 있습니다.
 
-- Assets/2.Scripts/Core/CombatRegistry.cs
-- Assets/2.Scripts/Fairy,Bullet/FairyBullet.cs
-- Assets/2.Scripts/Boss/Beam/BeamBullet.cs
-- Assets/2.Scripts/Fairy,Bullet/EnemyHealth.cs
-- Assets/2.Scripts/Boss/BossHP/Boss.cs
-- Assets/2.Scripts/Player/PlayerShooting.cs
+`SpawnVersion`은 풀링에서 가장 위험한 상태 오염을 막습니다. 지연 반환이나 패턴 코루틴이 시작 시점의 버전을 저장하고, 재개 시 현재 버전과 다르면 즉시 중단합니다.
 
-폭탄의 적 공격과 탄환 제거가 등록된 활성 대상만 처리하도록 바꿨습니다. 제거 애니메이션이 있는 탄환은 먼저 레지스트리에서 제외해 0.1초마다 같은 탄환에 트리거가 반복 적용되던 문제도 막았습니다.
+## 2. Wave/Pattern 데이터 완전 분리
 
-### 2. 게임플레이 규칙 분리와 테스트
+런타임 컴포넌트가 데이터를 소유하지 않고 아래 ScriptableObject를 참조합니다.
 
-파워별 탄환 배치, 웨이브 편대 좌표, 메뉴 선택 순환을 별도 계산기로 옮겼습니다. 이 로직은 Unity 씬을 띄우지 않고 EditMode에서 검증할 수 있습니다.
+- `WaveSequenceAsset` / `WaveData`
+- `BossPatternSequenceAsset`
+- `BeamPatternSequenceAsset`
+- `BossMovingPatternAsset`
 
-- 프로덕션 C# 파일: 51개
-- 테스트 C# 파일: 4개
-- NUnit 실행 케이스: 19개
-- 코드에 남은 FindGameObjectsWithTag / FindGameObjectWithTag / GameObject.Find: 0개
+실제 에셋은 `Assets/Data/Waves`와 `Assets/Data/BossPatterns`에 있습니다. `GameScene`의 기존 17개 Wave 값과 formation 좌표를 `GameWaveSequence.asset`으로 이전했습니다. Boss/Beam/Moving Shooter Prefab도 각 Sequence/Configuration 에셋을 참조합니다.
 
-### 3. 이벤트 기반 UI
+이 구조는 기획 데이터 변경이 MonoBehaviour 코드나 Scene YAML 수정으로 번지는 것을 막고, 같은 패턴을 여러 보스가 재사용할 수 있게 합니다.
 
-PlayerHealth가 목숨 변경 이벤트를 발행하고 UIManager가 구독합니다. UIManager.OnDestroy에서 구독을 해제해 파괴된 UI를 이벤트가 계속 참조하지 않도록 했습니다.
+## 3. Input System과 리바인딩
 
-기존 UIManager.OnDestroy는 어떤 이유로 씬이 바뀌어도 최종 점수를 덮어썼습니다. 이를 제거하고 게임오버 흐름에서만 SaveFinalScore를 명시적으로 호출하도록 바꿨습니다.
+Gameplay, UI, Dialogue 액션 맵을 `GameControls.inputactions` 하나로 관리합니다. `GameInput`은 액션 에셋 로드, enable/disable, binding override 저장/복원을 담당합니다.
 
-### 4. 런타임 버그 수정
+`KeyRebindButton`은 액션 이름과 binding index를 받아 interactive rebinding을 시작합니다. 메인 메뉴에는 별도 프리팹 작업 없이 즉시 사용할 수 있는 `InputRebindOverlay`를 연결했고, F1 또는 화면 버튼으로 열어 이동·발사·봄·메뉴·대화 키를 변경하거나 초기화할 수 있습니다. 완료된 override JSON은 PlayerPrefs에 저장되므로 재실행 후에도 유지됩니다. PlayerController, PlayerShooting, DialogueManager, MenuManager, GameOverUI의 Legacy Input 호출을 모두 제거했습니다.
 
-- 대화 타이핑 중 canAdvance가 false라 문장 즉시 완성 코드가 도달 불가능하던 조건 수정
-- 대사 속도가 0일 때 나눗셈 문제가 생기지 않도록 최소 속도 보정
-- 보스 리스폰 무적 판정을 실제 HP 차감 전에 수행
-- 적과 보스에 중복 사망 가드 추가
-- BGM 페이드 시간이 0일 때 즉시 전환
-- 새로운 BGM 전환 시 이전 전환 코루틴 취소
-- 메뉴 참조가 잘못됐을 때 Update가 계속 실행되지 않도록 초기화 상태 가드
-- 드롭 프리팹이 비어 있을 때 생성 시도 방지
-- 카메라가 없는 테스트/전환 프레임에서 탄환 경계 검사 null 예외 방지
+모든 씬의 EventSystem도 `InputSystemUIInputModule`로 교체해 게임플레이 입력과 UI 입력이 서로 다른 백엔드를 사용하지 않게 했습니다.
 
-### 5. Unity 직렬화 호환성
+## 4. 테스트 전략
 
-씬과 프리팹은 MonoScript의 .meta GUID를 사용해 연결됩니다. 기존 컴포넌트 클래스명과 원본 .meta를 유지했습니다. 공개 필드 ShootSound를 캡슐화할 때는 FormerlySerializedAs("ShootSound")를 사용해 기존 프리팹 값을 유지했습니다.
+EditMode는 Unity Scene 없이 검증할 수 있는 계산과 수명 계약에 집중합니다.
 
-## 검증 결과
+- Power별 플레이어 탄 수와 배치
+- Wave formation 좌표
+- 순환 메뉴 선택
+- CombatRegistry 등록/해제
+- Pool 재사용, Prewarm, SpawnVersion
 
-완료된 자동/정적 검증:
+PlayMode는 프레임과 Scene이 필요한 통합 동작을 검증합니다.
 
-- 전체 C# 파일 Roslyn 구문 검사: 구문 오류 없음
-- Unity 비의존 순수 로직 16개 경계 케이스 별도 실행: 통과
-- 모든 .asmdef JSON 파싱: 정상
-- 전체 Assets의 .meta 쌍 검사: 누락 없음
-- 전체 .meta GUID 중복 검사: 중복 없음
-- 씬 전체 검색 API 정적 검사: 0건
-- Build Settings의 MainMenu, GameScene, GameOver, GameClear 등록 확인
+- 프레임을 건넌 풀 반환/재사용
+- 동일 패턴 Prewarm
+- Profiler 산출물 생성
+- GameScene과 외부 Wave 에셋 연결
+- Input System 액션 로드
+- MainMenu 키 리바인딩 화면 연결
 
-현재 작업 환경에는 Unity Editor 실행 파일이 없어 다음 검증은 로컬 Unity에서 수행해야 합니다.
+최종 결과는 EditMode 26/26, PlayMode 6/6입니다.
 
-1. Unity 2022.3.18f1로 프로젝트 열기
-2. Console 컴파일 오류 0건 확인
-3. Test Runner의 EditMode 테스트 19개 실행
-4. MainMenu → GameScene → GameOver/Retry/MainMenu 흐름 확인
-5. 보스 등장, 페이즈 전환, 사망 후 GameClear 확인
-6. 폭탄 사용 중 일반탄·빔탄 제거와 적/보스 피해 확인
-7. Profiler에서 폭탄 전후 CPU와 GC Alloc 비교
+## 5. 실측 결과
 
-정적 검사는 통과했지만 Unity 컴파일·플레이모드 실행을 했다고 과장해서 말하면 안 됩니다. 포트폴리오에는 위 수동 검증을 실제로 수행한 뒤 결과 스크린샷을 추가하는 것이 좋습니다.
+200발 동시 패턴을 30회 실행한 최종 Unity 측정에서 첫 burst 생성은 `3.813 → 0.877ms`, Main Thread 평균은 `6.212 → 5.417ms`, GC 평균은 `41,428 → 30,362B/frame`, 신규 생성은 `200 → 0`이었습니다. 전체 수치와 측정 한계는 [성능 문서](PERFORMANCE_OPTIMIZATION.md)에 기록했습니다.
 
-## 의도적으로 하지 않은 변경
+## 6. 남은 리스크
 
-### 오브젝트 풀링
-
-탄막 게임에서 가장 큰 다음 단계는 투사체 풀링입니다. 그러나 현재 모든 탄환이 Destroy, OnDisable, 애니메이션 지연 파괴를 서로 다르게 사용합니다. 검증 없이 전면 풀링을 적용하면 초기화 누락과 유령 탄환 버그가 생길 가능성이 높아 이번 범위에서는 레지스트리와 생명주기 정리까지만 진행했습니다.
-
-다음 단계에서는 공통 IPoolableProjectile 계약, OnSpawn/OnDespawn 초기화, 프리팹별 풀 용량, Profiler 전후 수치를 함께 설계해야 합니다.
-
-### 대규모 폴더/클래스명 변경
-
-6.Asseet, MachineGUn 같은 오탈자가 있지만 Unity 외부에서 대규모 이동·이름 변경을 하면 메타 파일 누락과 프리팹 연결 손상 위험이 있습니다. Unity Editor 안에서 별도 커밋으로 이동하고 씬 회귀 테스트를 하는 것이 안전합니다.
-
-## 남은 우선순위
-
-1. **★★★★★ Unity에서 컴파일·플레이모드·Profiler 검증**
-2. **★★★★★ 투사체 오브젝트 풀링 + 전후 성능 수치**
-3. **★★★★☆ Wave/Pattern 데이터를 ScriptableObject 에셋으로 완전 분리**
-4. **★★★★☆ Input System 도입과 키 리바인딩**
-5. **★★★★☆ PlayMode 통합 테스트**
-6. **★★★☆☆ AudioMixer 기반 BGM/SFX 볼륨 저장**
-7. **★★★☆☆ CI에서 Unity Test Runner 자동화**
-8. **★★★☆☆ 에셋 라이선스 정리와 공개용 리소스 교체**
+- 원본 버전 Unity 2022.3.18f1 에디터가 현재 장비에 없어 실제 검증은 임시 복사본의 Unity 6000.3.7f1에서 수행했습니다.
+- Editor Profiler 수치는 Player build보다 변동성이 크므로 최종 배포 성능 목표가 생기면 Development Player에서 다시 측정해야 합니다.
+- 공개 저장소 전환 전 외부 에셋 라이선스 정리가 필요합니다.

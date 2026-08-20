@@ -6,6 +6,7 @@ public class DropItemMove : MonoBehaviour
     [SerializeField] private float startFallSpeed = 0.2f;
     [SerializeField] private float maxFallSpeed = 4f;
     [SerializeField] private float acceleration = 3f;
+    [SerializeField] private float despawnY = -7f;
 
     private float currentSpeed;
     private Rigidbody2D rb;
@@ -22,9 +23,19 @@ public class DropItemMove : MonoBehaviour
         currentSpeed = startFallSpeed;
     }
 
+    private void OnEnable()
+    {
+        currentSpeed = startFallSpeed;
+    }
+
     void Update()
     {
         currentSpeed = Mathf.MoveTowards(currentSpeed, maxFallSpeed, acceleration * Time.deltaTime);
         transform.Translate(Vector2.down * currentSpeed * Time.deltaTime);
+
+        if (transform.position.y < despawnY)
+        {
+            GameObjectPool.Despawn(gameObject);
+        }
     }
 }

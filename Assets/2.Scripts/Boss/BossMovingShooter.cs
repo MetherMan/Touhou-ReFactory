@@ -4,31 +4,8 @@ using UnityEngine;
 
 public class BossMovingShooter : MonoBehaviour
 {
-    [System.Serializable]
-    public class MoveAndShootData
-    {
-        [Header("이동 설정")]
-        public Vector2 targetPosition;
-        public float moveSpeed = 3f;
-        public float arrivalThreshold = 0.1f;
-
-        [Header("발사 설정")]
-        public int shotsAtThisPosition = 2;
-        public float shotInterval = 0.5f;
-        public PatternDataManager patternData;
-    }
-
-    [Header("이동/발사 시퀀스")]
-    [SerializeField] private List<MoveAndShootData> moveShootSequence;
-    [SerializeField] private bool loopSequence = true;
-
-    [Header("랜덤 이동 모드 (시퀀스 대신)")]
-    [SerializeField] private bool useRandomMovement = false;
-    [SerializeField] private Vector2 moveAreaMin = new Vector2(-6, 2);
-    [SerializeField] private Vector2 moveAreaMax = new Vector2(6, 6);
-    [SerializeField] private int randomShotsPerPosition = 2;
-    [SerializeField] private float randomShotInterval = 0.5f;
-    [SerializeField] private PatternDataManager randomPatternData;
+    [Header("이동/발사 패턴 데이터 에셋")]
+    [SerializeField] private BossMovingPatternAsset configuration;
 
     [Header("애니메이션")]
     [SerializeField] private Animator animator;
@@ -37,14 +14,32 @@ public class BossMovingShooter : MonoBehaviour
     [Header("스프라이트 플립")]
     [SerializeField] private SpriteRenderer spriteRenderer;
 
-    [Header("기본 원형 패턴 설정")]
-    [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private int bulletsPerShot = 12;
-    [SerializeField] private float bulletSpeed = 5f;
-    [SerializeField] private float spawnOffset = 1.5f;
-    [SerializeField] private float freezeTime = 0.2f;
-
     private Coroutine currentPatternCoroutine;
+
+    private void Awake()
+    {
+        if (configuration == null)
+        {
+            return;
+        }
+
+        GameObjectPool.Prewarm(configuration.bulletPrefab, Mathf.Max(0, configuration.bulletsPerShot * 2));
+        GameObjectPool.Prewarm(configuration.randomPatternData != null ? configuration.randomPatternData.bulletPrefab : null,
+            configuration.randomPatternData != null ? Mathf.Max(0, configuration.randomPatternData.bulletsPerSet) : 0);
+
+        if (configuration.moveShootSequence == null)
+        {
+            return;
+        }
+
+        foreach (MoveAndShootData entry in configuration.moveShootSequence)
+        {
+            if (entry != null && entry.patternData != null)
+            {
+                GameObjectPool.Prewarm(entry.patternData.bulletPrefab, Mathf.Max(0, entry.patternData.bulletsPerSet));
+            }
+        }
+    }
 
     private void OnEnable()
     {
@@ -55,7 +50,7 @@ public class BossMovingShooter : MonoBehaviour
         StopAllPatternCoroutines();
         StartPattern();
 
-        Debug.Log($"[BossMovingShooter] 패턴 시작 (랜덤 이동: {useRandomMovement})");
+        Debug.Log($"[BossMovingShooter] 패턴 시작 (랜덤 이동: {configuration != null && configuration.useRandomMovement})");
     }
 
     private void OnDisable()
@@ -79,7 +74,13 @@ public class BossMovingShooter : MonoBehaviour
 
     public void StartPattern()
     {
-        if (useRandomMovement)
+        if (configuration == null)
+        {
+            Debug.LogError("[BossMovingShooter] configuration 에셋이 없습니다.", this);
+            return;
+        }
+
+        if (configuration.useRandomMovement)
         {
             currentPatternCoroutine = StartCoroutine(RandomMoveAndShoot());
         }
@@ -91,7 +92,7 @@ public class BossMovingShooter : MonoBehaviour
 
     private IEnumerator SequentialMoveAndShoot()
     {
-        if (moveShootSequence == null || moveShootSequence.Count == 0)
+        if (configuration.moveShootSequence == null || configuration.moveShootSequence.Count == 0)
         {
             Debug.LogWarning("moveShootSequence가 비어 있습니다.");
             yield break;
@@ -101,7 +102,7 @@ public class BossMovingShooter : MonoBehaviour
 
         while (enabled)
         {
-            MoveAndShootData data = moveShootSequence[index];
+            MoveAndShootData data = configuration.moveShootSequence[index];
 
             yield return StartCoroutine(MoveToPosition(data.targetPosition, data.moveSpeed, data.arrivalThreshold));
 
@@ -121,9 +122,9 @@ public class BossMovingShooter : MonoBehaviour
                 yield return new WaitForSeconds(data.shotInterval);
             }
 
-            index = (index + 1) % moveShootSequence.Count;
+            index = (index + 1) % configuration.moveShootSequence.Count;
 
-            if (!loopSequence && index == 0)
+            if (!configuration.loopSequence && index == 0)
                 break;
         }
     }
@@ -133,26 +134,26 @@ public class BossMovingShooter : MonoBehaviour
         while (enabled)
         {
             Vector2 randomPos = new Vector2(
-                Random.Range(moveAreaMin.x, moveAreaMax.x),
-                Random.Range(moveAreaMin.y, moveAreaMax.y)
+                Random.Range(configuration.moveAreaMin.x, configuration.moveAreaMax.x),
+                Random.Range(configuration.moveAreaMin.y, configuration.moveAreaMax.y)
             );
 
             yield return StartCoroutine(MoveToPosition(randomPos, 3f, 0.1f));
 
-            for (int i = 0; i < randomShotsPerPosition; i++)
+            for (int i = 0; i < configuration.randomShotsPerPosition; i++)
             {
                 if (!enabled) yield break;
 
-                if (randomPatternData != null)
+                if (configuration.randomPatternData != null)
                 {
-                    yield return StartCoroutine(ShootPatternFromData(randomPatternData));
+                    yield return StartCoroutine(ShootPatternFromData(configuration.randomPatternData));
                 }
                 else
                 {
                     ShootCirclePattern();
                 }
 
-                yield return new WaitForSeconds(randomShotInterval);
+                yield return new WaitForSeconds(configuration.randomShotInterval);
             }
         }
     }
@@ -197,24 +198,28 @@ public class BossMovingShooter : MonoBehaviour
 
     private void ShootCirclePattern()
     {
-        float angleStep = 360f / bulletsPerShot;
+        float angleStep = 360f / configuration.bulletsPerShot;
 
-        for (int i = 0; i < bulletsPerShot; i++)
+        for (int i = 0; i < configuration.bulletsPerShot; i++)
         {
             float angle = i * angleStep;
             float rad = angle * Mathf.Deg2Rad;
             Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)).normalized;
 
-            Vector2 spawnPos = (Vector2)transform.position + dir * spawnOffset;
+            Vector2 spawnPos = (Vector2)transform.position + dir * configuration.spawnOffset;
             Quaternion rotation = Quaternion.Euler(0f, 0f, angle - 90f);
 
-            GameObject bulletObj = Instantiate(bulletPrefab, spawnPos, rotation);
+            GameObject bulletObj = GameObjectPool.Spawn(configuration.bulletPrefab, spawnPos, rotation);
+            if (bulletObj == null)
+            {
+                continue;
+            }
             FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
 
             if (bullet != null)
             {
                 bullet.Freeze();
-                StartCoroutine(DelayedLaunch(bullet, dir, bulletSpeed, freezeTime));
+                StartCoroutine(DelayedLaunch(bullet, GameObjectPool.GetSpawnVersion(bulletObj), dir, configuration.bulletSpeed, configuration.freezeTime));
             }
         }
     }
@@ -241,13 +246,17 @@ public class BossMovingShooter : MonoBehaviour
                 Vector2 spawnPos = (Vector2)transform.position + dir * data.spawnOffset;
                 Quaternion rotation = Quaternion.Euler(0f, 0f, angle - 90f);
 
-                GameObject bulletObj = Instantiate(data.bulletPrefab, spawnPos, rotation);
+                GameObject bulletObj = GameObjectPool.Spawn(data.bulletPrefab, spawnPos, rotation);
+                if (bulletObj == null)
+                {
+                    continue;
+                }
                 FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
 
                 if (bullet != null)
                 {
                     bullet.Freeze();
-                    StartCoroutine(DelayedLaunchWithControl(bullet, dir, set, data));
+                    StartCoroutine(DelayedLaunchWithControl(bullet, GameObjectPool.GetSpawnVersion(bulletObj), dir, set, data));
                 }
             }
 
@@ -256,21 +265,21 @@ public class BossMovingShooter : MonoBehaviour
         }
     }
 
-    private IEnumerator DelayedLaunch(FairyBullet bullet, Vector2 dir, float speed, float delay)
+    private IEnumerator DelayedLaunch(FairyBullet bullet, int spawnVersion, Vector2 dir, float speed, float delay)
     {
         yield return new WaitForSeconds(delay);
 
-        if (bullet != null)  
+        if (GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             bullet.Launch(dir, speed);
         }
     }
 
-    private IEnumerator DelayedLaunchWithControl(FairyBullet bullet, Vector2 dir, int setNumber, PatternDataManager data)
+    private IEnumerator DelayedLaunchWithControl(FairyBullet bullet, int spawnVersion, Vector2 dir, int setNumber, PatternDataManager data)
     {
         yield return new WaitForSeconds(data.freezeTime);
 
-        if (bullet == null) yield break;  
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
 
         float currentInitialSpeed = data.initialSpeed + setNumber * data.speedIncreasePerSet;
         float currentBurstSpeed = data.burstSpeed + setNumber * data.speedIncreasePerSet;
@@ -278,7 +287,7 @@ public class BossMovingShooter : MonoBehaviour
 
         bullet.Launch(dir, currentInitialSpeed);
         float t = 0f;
-        while (t < data.accelerationTime && bullet != null)
+        while (t < data.accelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             float speed = Mathf.Lerp(currentInitialSpeed, currentBurstSpeed, t / data.accelerationTime);
             bullet.SetSpeed(speed);
@@ -286,13 +295,13 @@ public class BossMovingShooter : MonoBehaviour
             yield return null;
         }
 
-        if (bullet == null) yield break;
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         bullet.SetSpeed(currentBurstSpeed);
         yield return new WaitForSeconds(data.burstDuration);
 
-        if (bullet == null) yield break;
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         t = 0f;
-        while (t < data.decelerationTime && bullet != null) 
+        while (t < data.decelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             float speed = Mathf.Lerp(currentBurstSpeed, currentFinalSpeed, t / data.decelerationTime);
             bullet.SetSpeed(speed);
@@ -300,7 +309,7 @@ public class BossMovingShooter : MonoBehaviour
             yield return null;
         }
 
-        if (bullet != null)
+        if (GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             bullet.SetSpeed(currentFinalSpeed);
         }
@@ -308,28 +317,33 @@ public class BossMovingShooter : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (useRandomMovement)
+        if (configuration == null)
+        {
+            return;
+        }
+
+        if (configuration.useRandomMovement)
         {
             Gizmos.color = Color.cyan;
-            Vector3 center = (moveAreaMin + moveAreaMax) / 2f;
-            Vector3 size = new Vector3(moveAreaMax.x - moveAreaMin.x, moveAreaMax.y - moveAreaMin.y, 0);
+            Vector3 center = (configuration.moveAreaMin + configuration.moveAreaMax) / 2f;
+            Vector3 size = new Vector3(configuration.moveAreaMax.x - configuration.moveAreaMin.x, configuration.moveAreaMax.y - configuration.moveAreaMin.y, 0);
             Gizmos.DrawWireCube(center, size);
         }
 
-        if (!useRandomMovement && moveShootSequence != null && moveShootSequence.Count > 0)
+        if (!configuration.useRandomMovement && configuration.moveShootSequence != null && configuration.moveShootSequence.Count > 0)
         {
             Gizmos.color = Color.yellow;
-            for (int i = 0; i < moveShootSequence.Count; i++)
+            for (int i = 0; i < configuration.moveShootSequence.Count; i++)
             {
-                Vector3 pos = moveShootSequence[i].targetPosition;
+                Vector3 pos = configuration.moveShootSequence[i].targetPosition;
                 Gizmos.DrawWireSphere(pos, 0.5f);
-                if (i < moveShootSequence.Count - 1)
+                if (i < configuration.moveShootSequence.Count - 1)
                 {
-                    Gizmos.DrawLine(pos, moveShootSequence[i + 1].targetPosition);
+                    Gizmos.DrawLine(pos, configuration.moveShootSequence[i + 1].targetPosition);
                 }
-                else if (loopSequence && moveShootSequence.Count > 1)
+                else if (configuration.loopSequence && configuration.moveShootSequence.Count > 1)
                 {
-                    Gizmos.DrawLine(pos, moveShootSequence[0].targetPosition);
+                    Gizmos.DrawLine(pos, configuration.moveShootSequence[0].targetPosition);
                 }
             }
         }

@@ -4,11 +4,8 @@ using UnityEngine;
 
 public class BossPatternController : MonoBehaviour
 {
-    [Header("패턴 순서")]
-    [SerializeField] protected List<PatternSlot> patternOrder;
-    [SerializeField] protected bool loopPatterns = true;
-    [SerializeField] protected List<PatternDataManager> patternTemplates;
-    [SerializeField] protected int repeatCount = 10;
+    [Header("패턴 데이터 에셋")]
+    [SerializeField] protected BossPatternSequenceAsset patternSequence;
 
     [Header("이동 설정")]
     [SerializeField] protected Vector2 movePosition;
@@ -20,23 +17,27 @@ public class BossPatternController : MonoBehaviour
     [Header("애니메이션 설정")]
     [SerializeField] protected Animator animator;
 
-    protected List<PatternDataManager> patternsToRun = new List<PatternDataManager>();
     protected bool isPatternRunning = false;
 
     protected virtual void Awake()
     {
-        InitializePatterns();
         InitializeAnimator();
+        PrewarmPatternBullets();
     }
 
-    protected virtual void InitializePatterns()
+    private void PrewarmPatternBullets()
     {
-        patternsToRun.Clear();
-        foreach (var template in patternTemplates)
+        if (patternSequence == null)
         {
-            for (int i = 0; i < repeatCount; i++)
+            return;
+        }
+
+        foreach (PatternSlot slot in patternSequence.Patterns)
+        {
+            PatternDataManager pattern = slot != null ? slot.template : null;
+            if (pattern != null)
             {
-                patternsToRun.Add(template);
+                GameObjectPool.Prewarm(pattern.bulletPrefab, Mathf.Max(0, pattern.bulletsPerSet));
             }
         }
     }
@@ -55,7 +56,7 @@ public class BossPatternController : MonoBehaviour
     }
     protected virtual IEnumerator PatternSequence()
     {
-        if (patternOrder == null || patternOrder.Count == 0)
+        if (patternSequence == null || patternSequence.Patterns.Count == 0)
         {
             yield break;
         }
@@ -68,7 +69,8 @@ public class BossPatternController : MonoBehaviour
         int executedCount = 0;
         int index = 0;
 
-        while (loopPatterns || executedCount < repeatCount)
+        IReadOnlyList<PatternSlot> patternOrder = patternSequence.Patterns;
+        while (patternSequence.LoopPatterns || executedCount < patternSequence.RepeatCount)
         {
             PatternSlot slot = patternOrder[index];
 
@@ -122,11 +124,19 @@ public class BossPatternController : MonoBehaviour
                 Vector2 spawnPos = (Vector2)transform.position + dir * data.spawnOffset;
                 Quaternion rotation = Quaternion.Euler(0f, 0f, angle - 90f);
 
-                GameObject bulletObj = Instantiate(data.bulletPrefab, spawnPos, rotation);
-                FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
+                GameObject bulletObj = GameObjectPool.Spawn(data.bulletPrefab, spawnPos, rotation);
+                if (bulletObj == null)
+                {
+                    continue;
+                }
 
-                bullet.Freeze();
-                StartCoroutine(DelayedLaunchWithControl(bullet, dir, set, data));
+                FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
+                if (bullet != null)
+                {
+                    int spawnVersion = GameObjectPool.GetSpawnVersion(bulletObj);
+                    bullet.Freeze();
+                    StartCoroutine(DelayedLaunchWithControl(bullet, spawnVersion, dir, set, data));
+                }
             }
 
             baseAngle -= data.rotationStep;
@@ -146,9 +156,14 @@ public class BossPatternController : MonoBehaviour
             SoundManager.Instance.PlaySFX(fireSound);
         }
     }
-    protected virtual IEnumerator DelayedLaunchWithControl(FairyBullet bullet, Vector2 dir, int setNumber, PatternDataManager data)
+    protected virtual IEnumerator DelayedLaunchWithControl(FairyBullet bullet, int spawnVersion, Vector2 dir, int setNumber, PatternDataManager data)
     {
         yield return new WaitForSeconds(data.freezeTime);
+
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
+        {
+            yield break;
+        }
 
         float currentInitialSpeed = data.initialSpeed + setNumber * data.speedIncreasePerSet;
         float currentBurstSpeed = data.burstSpeed + setNumber * data.speedIncreasePerSet;
@@ -156,23 +171,28 @@ public class BossPatternController : MonoBehaviour
 
         bullet.Launch(dir, currentInitialSpeed);
         float t = 0f;
-        while (t < data.accelerationTime)
+        while (t < data.accelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             bullet.SetSpeed(Mathf.Lerp(currentInitialSpeed, currentBurstSpeed, t / data.accelerationTime));
             t += Time.deltaTime;
             yield return null;
         }
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         bullet.SetSpeed(currentBurstSpeed);
         yield return new WaitForSeconds(data.burstDuration);
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         t = 0f;
-        while (t < data.decelerationTime)
+        while (t < data.decelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             bullet.SetSpeed(Mathf.Lerp(currentBurstSpeed, currentFinalSpeed, t / data.decelerationTime));
             t += Time.deltaTime;
             yield return null;
         }
 
-        bullet.SetSpeed(currentFinalSpeed);
+        if (GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
+        {
+            bullet.SetSpeed(currentFinalSpeed);
+        }
     }
 
     protected virtual void OnDrawGizmos()

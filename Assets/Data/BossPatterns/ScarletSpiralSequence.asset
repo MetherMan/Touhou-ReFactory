@@ -1,0 +1,251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d72eaa62192b48bf8b847dadac845288, type: 3}
+  m_Name: ScarletSpiralSequence
+  m_EditorClassIdentifier:
+  patterns:
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 6
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 4
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 8
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 6
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 12
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 10
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 14
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 12
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 16
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 14
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+      setsToShoot: 14
+      bulletsPerSet: 18
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 6
+      finalSpeed: 1.25
+      speedIncreasePerSet: 0.2
+      accelerationTime: 0.05
+      burstDuration: 0.05
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "4\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 16
+      rotationStep: 3
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 3
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 0}
+      patternName: "\uBE54\uD328\uD134"
+      bulletPrefab: {fileID: 3726494056521552279, guid: db821c05a2fbb474f8d3e883f8c0d724, type: 3}
+      setsToShoot: 12
+      bulletsPerSet: 16
+      rotationStep: 6
+      spawnOffset: 0.2
+      shootInterval: 0.05
+      freezeTime: 0
+      initialSpeed: 0.5
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.05
+      accelerationTime: 0.1
+      burstDuration: 0.1
+      decelerationTime: 0.1
+      delayAfterPattern: 0
+  loopPatterns: 0
+  repeatCount: 12

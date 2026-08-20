@@ -41,4 +41,59 @@ public class CombatRegistryTests
             Object.DestroyImmediate(secondObject);
         }
     }
+
+    [Test]
+    public void VisitPlayerProjectiles_UsesSnapshotWhenVisitorDisablesObjects()
+    {
+        var first = new GameObject("FirstPlayerBullet");
+        var second = new GameObject("SecondPlayerBullet");
+        int visited = 0;
+
+        try
+        {
+            CombatRegistry.RegisterPlayerProjectile(first);
+            CombatRegistry.RegisterPlayerProjectile(second);
+
+            int count = CombatRegistry.VisitPlayerProjectiles(projectile =>
+            {
+                visited++;
+                CombatRegistry.UnregisterPlayerProjectile(projectile);
+            });
+
+            Assert.That(count, Is.EqualTo(2));
+            Assert.That(visited, Is.EqualTo(2));
+            Assert.That(CombatRegistry.VisitPlayerProjectiles(_ => { }), Is.EqualTo(0));
+        }
+        finally
+        {
+            CombatRegistry.UnregisterPlayerProjectile(first);
+            CombatRegistry.UnregisterPlayerProjectile(second);
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+        }
+    }
+
+    [Test]
+    public void PlayerRegistration_OnlyOwnerCanClearCurrentPlayer()
+    {
+        var player = new GameObject("Player");
+        var other = new GameObject("Other");
+
+        try
+        {
+            CombatRegistry.RegisterPlayer(player);
+            CombatRegistry.UnregisterPlayer(other);
+
+            Assert.That(CombatRegistry.Player, Is.SameAs(player));
+
+            CombatRegistry.UnregisterPlayer(player);
+            Assert.That(CombatRegistry.Player, Is.Null);
+        }
+        finally
+        {
+            CombatRegistry.UnregisterPlayer(player);
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(other);
+        }
+    }
 }

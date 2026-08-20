@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2cc33cff8d493cbd0cc8206c72a084, type: 3}
+  m_Name: RandomMovingBulletPattern
+  m_EditorClassIdentifier:
+  moveShootSequence:
+  - targetPosition: {x: 0, y: 0}
+    moveSpeed: 0
+    arrivalThreshold: 0
+    shotsAtThisPosition: 0
+    shotInterval: 0
+    patternData:
+      fireSound: {fileID: 0}
+      patternName:
+      bulletPrefab: {fileID: 0}
+      setsToShoot: 0
+      bulletsPerSet: 0
+      rotationStep: 0
+      spawnOffset: 0
+      shootInterval: 0
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 0
+      finalSpeed: 0
+      speedIncreasePerSet: 0
+      accelerationTime: 0
+      burstDuration: 0
+      decelerationTime: 0
+      delayAfterPattern: 0
+  loopSequence: 0
+  useRandomMovement: 1
+  moveAreaMin: {x: -6, y: 2}
+  moveAreaMax: {x: 1, y: 4}
+  randomShotsPerPosition: 3
+  randomShotInterval: 0.5
+  randomPatternData:
+    fireSound: {fileID: 8300000, guid: 2bf7b01be01db5a46aecc52b7828e194, type: 3}
+    patternName: Pattern
+    bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+    setsToShoot: 20
+    bulletsPerSet: 6
+    rotationStep: 6
+    spawnOffset: 0.1
+    shootInterval: 0
+    freezeTime: 0
+    initialSpeed: 1
+    burstSpeed: 3
+    finalSpeed: 2
+    speedIncreasePerSet: 0.2
+    accelerationTime: 0
+    burstDuration: 0.05
+    decelerationTime: 0.5
+    delayAfterPattern: 1
+  bulletPrefab: {fileID: 8522127081971420636, guid: 8858249de61d78641abdaedbc3d3c082, type: 3}
+  bulletsPerShot: 12
+  bulletSpeed: 1
+  spawnOffset: 1.5
+  freezeTime: 0

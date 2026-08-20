@@ -12,9 +12,25 @@ public class BulletEffect : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
-    private void Start()
+    private void OnEnable()
     {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.enabled = true;
+        }
+
+        if (animator != null)
+        {
+            animator.Rebind();
+            animator.Update(0f);
+        }
+
         StartCoroutine(DestroyAfterAnimation());
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
     }
 
     private IEnumerator DestroyAfterAnimation()
@@ -38,6 +54,6 @@ public class BulletEffect : MonoBehaviour
             spriteRenderer.enabled = false;
         }
 
-        Destroy(gameObject);
+        GameObjectPool.Despawn(gameObject);
     }
 }

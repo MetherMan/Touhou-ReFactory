@@ -15,6 +15,16 @@ public class PlayerBullet : MonoBehaviour
 
     public AudioClip ShootSound => shootSound;
 
+    private void OnEnable()
+    {
+        CombatRegistry.RegisterPlayerProjectile(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        CombatRegistry.UnregisterPlayerProjectile(gameObject);
+    }
+
     private void Update()
     {
         transform.Translate(Vector2.up * playerBulletSpeed * Time.deltaTime);
@@ -22,7 +32,7 @@ public class PlayerBullet : MonoBehaviour
 
     private void OnBecameInvisible()
     {
-        Destroy(gameObject);
+        GameObjectPool.Despawn(gameObject);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -40,7 +50,7 @@ public class PlayerBullet : MonoBehaviour
 
         if (hitEffectPrefab != null)
         {
-            Instantiate(hitEffectPrefab, transform.position, Quaternion.identity);
+            GameObjectPool.Spawn(hitEffectPrefab, transform.position, Quaternion.identity);
         }
 
         if (hitSound != null && SoundManager.Instance != null)
@@ -48,7 +58,7 @@ public class PlayerBullet : MonoBehaviour
             SoundManager.Instance.PlaySFX(hitSound);
         }
 
-        Destroy(gameObject);
+        GameObjectPool.Despawn(gameObject);
     }
 }
 

@@ -9,6 +9,12 @@ public class FlandreBeam : MonoBehaviour
     [SerializeField] private GameObject hitEffectPrefab;
     [SerializeField] private AudioClip hitSound; 
 
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
+    private Color defaultColor;
+    private float defaultLifetime;
+    private bool defaultAutoDestroy;
+
     private void Awake()
     {
         transform.SetParent(null);
@@ -16,12 +22,35 @@ public class FlandreBeam : MonoBehaviour
         {
             gameObject.tag = "EnemyBeam";
         }
+
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        defaultColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
+        defaultLifetime = lifetime;
+        defaultAutoDestroy = autoDestroy;
+    }
+
+    private void OnEnable()
+    {
+        lifetime = defaultLifetime;
+        autoDestroy = defaultAutoDestroy;
+
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = defaultColor;
+        }
+
+        if (animator != null)
+        {
+            animator.enabled = true;
+            animator.Rebind();
+            animator.Update(0f);
+        }
     }
 
     private void Start()
     {
         if (!autoDestroy) return;
-        Animator animator = GetComponent<Animator>();
         if (animator != null)
         {
             AnimatorClipInfo[] clipInfo = animator.GetCurrentAnimatorClipInfo(0);
@@ -30,7 +59,7 @@ public class FlandreBeam : MonoBehaviour
                 lifetime = clipInfo[0].clip.length;
             }
         }
-        Destroy(gameObject, lifetime);
+        GameObjectPool.Despawn(gameObject, lifetime);
     }
 
     public void SetLifetime(float time)
@@ -53,10 +82,10 @@ public class FlandreBeam : MonoBehaviour
                 player.TakeDamage(1);
                 if (hitEffectPrefab != null)
                 {
-                    Instantiate(hitEffectPrefab, other.transform.position, Quaternion.identity);
+                    GameObjectPool.Spawn(hitEffectPrefab, other.transform.position, Quaternion.identity);
                 }
 
-               
+
                 if (hitSound != null && SoundManager.Instance != null)
                 {
                     SoundManager.Instance.PlaySFX(hitSound);

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="26" result="Passed" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.1402817">
+  <test-suite type="TestSuite" id="1000" name="TTOU HOUU PROJECT_SURVEQUEST" fullname="TTOU HOUU PROJECT_SURVEQUEST" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.140282" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1034" name="TouhouRefactor.Tests.EditMode.dll" fullname="C:/Users/dayba/AppData/Local/Temp/TouhouRefactorValidation_65338ec4aafe43f8a472d5942ca10c65/Library/ScriptAssemblies/TouhouRefactor.Tests.EditMode.dll" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.132932" total="26" passed="26" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="30484" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="CombatRegistryTests" fullname="CombatRegistryTests" classname="CombatRegistryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.054572" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="DamageAllEnemies_DamagesEachRegisteredEnemyOnce" fullname="CombatRegistryTests.DamageAllEnemies_DamagesEachRegisteredEnemyOnce" methodname="DamageAllEnemies_DamagesEachRegisteredEnemyOnce" classname="CombatRegistryTests" runstate="Runnable" seed="865463495" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.024547" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1004" name="PlayerRegistration_OnlyOwnerCanClearCurrentPlayer" fullname="CombatRegistryTests.PlayerRegistration_OnlyOwnerCanClearCurrentPlayer" methodname="PlayerRegistration_OnlyOwnerCanClearCurrentPlayer" classname="CombatRegistryTests" runstate="Runnable" seed="390204164" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.004739" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="VisitPlayerProjectiles_UsesSnapshotWhenVisitorDisablesObjects" fullname="CombatRegistryTests.VisitPlayerProjectiles_UsesSnapshotWhenVisitorDisablesObjects" methodname="VisitPlayerProjectiles_UsesSnapshotWhenVisitorDisablesObjects" classname="CombatRegistryTests" runstate="Runnable" seed="220943109" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.003656" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1005" name="CyclicSelectionTests" fullname="CyclicSelectionTests" classname="CyclicSelectionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.023501" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1010" name="Move_WrapsAround" fullname="CyclicSelectionTests.Move_WrapsAround" classname="CyclicSelectionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.017798" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1006" name="Move_WrapsAround(0,-1,2,1)" fullname="CyclicSelectionTests.Move_WrapsAround(0,-1,2,1)" methodname="Move_WrapsAround" classname="CyclicSelectionTests" runstate="Runnable" seed="399824670" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.001708" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1007" name="Move_WrapsAround(1,1,2,0)" fullname="CyclicSelectionTests.Move_WrapsAround(1,1,2,0)" methodname="Move_WrapsAround" classname="CyclicSelectionTests" runstate="Runnable" seed="1582357492" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.001386" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1008" name="Move_WrapsAround(0,1,3,1)" fullname="CyclicSelectionTests.Move_WrapsAround(0,1,3,1)" methodname="Move_WrapsAround" classname="CyclicSelectionTests" runstate="Runnable" seed="1201324537" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000412" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="Move_WrapsAround(2,1,3,0)" fullname="CyclicSelectionTests.Move_WrapsAround(2,1,3,0)" methodname="Move_WrapsAround" classname="CyclicSelectionTests" runstate="Runnable" seed="351292234" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000394" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1011" name="GameObjectPoolTests" fullname="GameObjectPoolTests" classname="GameObjectPoolTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.038942" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1015" name="Prewarm_FirstGameplaySpawnDoesNotInstantiate" fullname="GameObjectPoolTests.Prewarm_FirstGameplaySpawnDoesNotInstantiate" methodname="Prewarm_FirstGameplaySpawnDoesNotInstantiate" classname="GameObjectPoolTests" runstate="Runnable" seed="620274841" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.017545" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1014" name="RepeatedSpawnAndDespawn_InstantiatesOnlyOnceAfterWarmup" fullname="GameObjectPoolTests.RepeatedSpawnAndDespawn_InstantiatesOnlyOnceAfterWarmup" methodname="RepeatedSpawnAndDespawn_InstantiatesOnlyOnceAfterWarmup" classname="GameObjectPoolTests" runstate="Runnable" seed="850482831" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.001710" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1012" name="Spawn_AfterDespawn_ReusesSameInstance" fullname="GameObjectPoolTests.Spawn_AfterDespawn_ReusesSameInstance" methodname="Spawn_AfterDespawn_ReusesSameInstance" classname="GameObjectPoolTests" runstate="Runnable" seed="64346783" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.002916" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1013" name="SpawnVersion_InvalidatesOldCoroutineLeaseAfterReuse" fullname="GameObjectPoolTests.SpawnVersion_InvalidatesOldCoroutineLeaseAfterReuse" methodname="SpawnVersion_InvalidatesOldCoroutineLeaseAfterReuse" classname="GameObjectPoolTests" runstate="Runnable" seed="389441176" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.003232" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1016" name="StaleHandle_CannotDespawnReusedInstance" fullname="GameObjectPoolTests.StaleHandle_CannotDespawnReusedInstance" methodname="StaleHandle_CannotDespawnReusedInstance" classname="GameObjectPoolTests" runstate="Runnable" seed="1807868673" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.001127" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1017" name="PlayerShotPatternTests" fullname="PlayerShotPatternTests" classname="PlayerShotPatternTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.007538" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1030" name="Build_HighPowerPatternIsSymmetrical" fullname="PlayerShotPatternTests.Build_HighPowerPatternIsSymmetrical" methodname="Build_HighPowerPatternIsSymmetrical" classname="PlayerShotPatternTests" runstate="Runnable" seed="91199334" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.001644" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1029" name="Build_ReturnsExpectedShotCountAtPowerBoundaries" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.004409" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1018" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(0,1)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(0,1)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="1722320929" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.002589" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1019" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(9,1)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(9,1)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="728933950" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000128" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1020" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(10,2)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(10,2)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="1948085054" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000059" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1021" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(29,2)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(29,2)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="1394132642" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1022" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(30,3)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(30,3)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="2065228824" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000034" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1023" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(49,3)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(49,3)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="1551193111" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000032" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1024" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(50,5)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(50,5)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="12951195" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000044" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1025" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(59,5)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(59,5)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="490562716" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000035" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1026" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(60,6)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(60,6)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="112022448" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1027" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(69,6)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(69,6)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="1931441572" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1028" name="Build_ReturnsExpectedShotCountAtPowerBoundaries(70,7)" fullname="PlayerShotPatternTests.Build_ReturnsExpectedShotCountAtPowerBoundaries(70,7)" methodname="Build_ReturnsExpectedShotCountAtPowerBoundaries" classname="PlayerShotPatternTests" runstate="Runnable" seed="357855645" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000041" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1031" name="WaveFormationCalculatorTests" fullname="WaveFormationCalculatorTests" classname="WaveFormationCalculatorTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.002003" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1032" name="Create_HorizontalFormationIsCentered" fullname="WaveFormationCalculatorTests.Create_HorizontalFormationIsCentered" methodname="Create_HorizontalFormationIsCentered" classname="WaveFormationCalculatorTests" runstate="Runnable" seed="877427030" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000553" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1033" name="Create_ZeroCountReturnsEmptyArray" fullname="WaveFormationCalculatorTests.Create_ZeroCountReturnsEmptyArray" methodname="Create_ZeroCountReturnsEmptyArray" classname="WaveFormationCalculatorTests" runstate="Runnable" seed="2019983958" result="Passed" start-time="2026-08-20 07:39:51Z" end-time="2026-08-20 07:39:51Z" duration="0.000585" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/dayba/AppData/LocalLow/DefaultCompany/TTOU HOUU PROJECT_SURVEQUEST\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

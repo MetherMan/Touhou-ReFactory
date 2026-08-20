@@ -58,25 +58,26 @@ public class GameOverUI : MonoBehaviour
     {
         if (!isReady) return;
 
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W))
+        Vector2 navigation = GameInput.Navigate.ReadValue<Vector2>();
+        if (GameInput.Navigate.WasPressedThisFrame() && navigation.y > 0f)
         {
             currentSelection = CyclicSelection.Move(currentSelection, -1, menuOptions.Length);
             UpdateSelectionUI();
         }
-        else if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
+        else if (GameInput.Navigate.WasPressedThisFrame() && navigation.y < 0f)
         {
             currentSelection = CyclicSelection.Move(currentSelection, 1, menuOptions.Length);
             UpdateSelectionUI();
         }
-        if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (GameInput.Submit.WasPressedThisFrame())
         {
             OnSelect();
         }
-        if (Input.GetKeyDown(KeyCode.R))
+        if (GameInput.Retry.WasPressedThisFrame())
         {
             OnRetry();
         }
-        else if (Input.GetKeyDown(KeyCode.Escape))
+        else if (GameInput.Cancel.WasPressedThisFrame())
         {
             OnMainMenu();
         }

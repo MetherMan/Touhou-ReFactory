@@ -2,48 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
-public class WaveData
-{
-
-    [Header("웨이브 시작 설정")]
-    [Tooltip("이 웨이브를 시작할 시간 (초)")]
-    public float startAfter = 0f;
-
-    [Header("기본 설정")]
-    public string waveName = "Wave 1";
-    public float delayBeforeStart = 1f;
-
-    [Header("스폰 설정")]
-    public GameObject enemyPrefab;
-    public bool useFormation = false;
-
-    [Header("단일 스폰")]
-    public int singleSpawnCount = 5;
-    public float singleSpawnInterval = 0.5f;
-    public Vector2 spawnAreaMin = new Vector2(-8, 6);
-    public Vector2 spawnAreaMax = new Vector2(8, 8);
-
-    [Header("편대 스폰")]
-    public FormationType formationType;
-    public int formationCount = 3;
-    public float formationSpacing = 1.5f;
-    public int formationRepeat = 1;
-    public float formationRepeatDelay = 2f;
-    public Transform[] formationSpawnPoints;
-
-    [Header("웨이브 지속 시간")]
-    public float waveDuration = 0f;
-
-    [Header("보스 설정")]
-    public bool isBossWave = false;
-    public GameObject bossPrefab;
-
-    [Header("기즈모 설정")]
-    public Color gizmoColor = Color.yellow;
-    public bool showGizmo = true;
-}
-
 public enum FormationType
 {
     Horizontal,
@@ -55,8 +13,8 @@ public enum FormationType
 
 public class WaveManager : MonoBehaviour
 {
-    [Header("웨이브 목록")]
-    [SerializeField] private List<WaveData> waves = new List<WaveData>();
+    [Header("웨이브 데이터 에셋")]
+    [SerializeField] private WaveSequenceAsset waveSequence;
 
     [Header("시작 준비 시간")]
     [SerializeField] private float initialPrepareTime = 3f;
@@ -73,6 +31,8 @@ public class WaveManager : MonoBehaviour
     private bool isWaveActive = false;
     private List<GameObject> activeEnemies = new List<GameObject>();
 
+    public WaveSequenceAsset WaveSequence => waveSequence;
+
     void Start()
     {
         if (autoStart)
@@ -88,6 +48,7 @@ public class WaveManager : MonoBehaviour
     }
     IEnumerator StartWaveSequence()
     {
+        IReadOnlyList<WaveData> waves = GetWaves();
         float timer = 0f;
         for (int i = 0; i < waves.Count; i++)
         {
@@ -170,10 +131,10 @@ public class WaveManager : MonoBehaviour
         if (wave.enemyPrefab == null) yield break;
 
         Vector3 centerPos;
-        if (wave.formationSpawnPoints != null && wave.formationSpawnPoints.Length > 0)
+        if (wave.formationSpawnPositions != null && wave.formationSpawnPositions.Length > 0)
         {
-            int randomIndex = Random.Range(0, wave.formationSpawnPoints.Length);
-            centerPos = wave.formationSpawnPoints[randomIndex].position;
+            int randomIndex = Random.Range(0, wave.formationSpawnPositions.Length);
+            centerPos = wave.formationSpawnPositions[randomIndex];
         }
         else
         {
@@ -254,6 +215,7 @@ public class WaveManager : MonoBehaviour
     }
     private void OnDrawGizmos()
     {
+        IReadOnlyList<WaveData> waves = GetWaves();
         if (waves == null || waves.Count == 0) return;
 
         if (showOnlySelectedWave)
@@ -327,33 +289,30 @@ public class WaveManager : MonoBehaviour
                 $"Wave {index + 1}: {wave.waveName}\n스폰: {wave.singleSpawnCount}개");
 #endif
 
-            if (wave.useFormation && wave.formationSpawnPoints != null)
+            if (wave.useFormation && wave.formationSpawnPositions != null)
             {
-                foreach (var point in wave.formationSpawnPoints)
+                foreach (Vector2 point in wave.formationSpawnPositions)
                 {
-                    if (point != null)
+                    Gizmos.color = Color.cyan;
+                    Gizmos.DrawWireSphere(point, 0.3f);
+
+                    Vector3[] formationPos = GetFormationPositions(
+                        point,
+                        wave.formationType,
+                        wave.formationCount,
+                        wave.formationSpacing
+                    );
+
+                    Gizmos.color = new Color(0, 1, 1, 0.5f);
+                    foreach (var pos in formationPos)
                     {
-                        Gizmos.color = Color.cyan;
-                        Gizmos.DrawWireSphere(point.position, 0.3f);
+                        Gizmos.DrawWireSphere(pos, 0.15f);
+                    }
 
-                        Vector3[] formationPos = GetFormationPositions(
-                            point.position,
-                            wave.formationType,
-                            wave.formationCount,
-                            wave.formationSpacing
-                        );
-
-                        Gizmos.color = new Color(0, 1, 1, 0.5f);
-                        foreach (var pos in formationPos)
-                        {
-                            Gizmos.DrawWireSphere(pos, 0.15f);
-                        }
-
-                        Gizmos.color = new Color(0, 1, 1, 0.3f);
-                        for (int i = 0; i < formationPos.Length - 1; i++)
-                        {
-                            Gizmos.DrawLine(formationPos[i], formationPos[i + 1]);
-                        }
+                    Gizmos.color = new Color(0, 1, 1, 0.3f);
+                    for (int i = 0; i < formationPos.Length - 1; i++)
+                    {
+                        Gizmos.DrawLine(formationPos[i], formationPos[i + 1]);
                     }
                 }
             }
@@ -362,6 +321,7 @@ public class WaveManager : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
+        IReadOnlyList<WaveData> waves = GetWaves();
         if (waves == null || waves.Count == 0) return;
 
         for (int i = 0; i < waves.Count; i++)
@@ -382,5 +342,10 @@ public class WaveManager : MonoBehaviour
                 0.1f
             ));
         }
+    }
+
+    private IReadOnlyList<WaveData> GetWaves()
+    {
+        return waveSequence != null ? waveSequence.Waves : System.Array.Empty<WaveData>();
     }
 }

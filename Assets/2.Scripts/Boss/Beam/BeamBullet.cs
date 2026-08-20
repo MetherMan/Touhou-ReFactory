@@ -22,6 +22,10 @@ public class BeamBullet : MonoBehaviour
 
     private void OnEnable()
     {
+        moveDirection = Vector2.zero;
+        isMoving = false;
+        useAcceleration = false;
+        elapsed = 0f;
         CombatRegistry.RegisterEnemyProjectile(gameObject);
     }
 
@@ -99,7 +103,7 @@ public class BeamBullet : MonoBehaviour
         if (viewPosition.x < -0.2f || viewPosition.x > 1.2f ||
             viewPosition.y < -0.2f || viewPosition.y > 1.2f)
         {
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
         }
     }
 
@@ -109,16 +113,16 @@ public class BeamBullet : MonoBehaviour
         {
             if (hitEffectPrefab != null)
             {
-                Instantiate(hitEffectPrefab, transform.position, Quaternion.identity);
+                GameObjectPool.Spawn(hitEffectPrefab, transform.position, Quaternion.identity);
             }
 
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
             return;
         }
 
         if (collision.CompareTag(GameTags.Player))
         {
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
         }
     }
 

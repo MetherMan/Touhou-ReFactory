@@ -39,6 +39,11 @@ public class Boss360Pattern : MonoBehaviour
     private Coroutine shootCoroutine;
     private Coroutine moveCoroutine;
 
+    private void Awake()
+    {
+        GameObjectPool.Prewarm(bulletPrefab, Mathf.Max(0, bulletCount * 2));
+    }
+
     private void OnEnable()
     {
         if (spriteRenderer == null)
@@ -110,7 +115,7 @@ public class Boss360Pattern : MonoBehaviour
 
             for (int i = 0; i < shotsPerPosition; i++)
             {
-                if (!enabled) yield break; 
+                if (!enabled) yield break;
 
                 Shoot360(0f);
                 PlayFireSound();
@@ -187,22 +192,26 @@ public class Boss360Pattern : MonoBehaviour
         if (bulletPrefab == null) return;
 
         Vector2 spawnPos = (Vector2)transform.position + direction * spawnOffset;
-        GameObject bulletObj = Instantiate(bulletPrefab, spawnPos, Quaternion.identity);
+        GameObject bulletObj = GameObjectPool.Spawn(bulletPrefab, spawnPos, Quaternion.identity);
+        if (bulletObj == null)
+        {
+            return;
+        }
 
         FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
         if (bullet != null)
         {
             bullet.SetDirection(direction);
             bullet.SetSpeed(initialSpeed);
-            StartCoroutine(ControlBulletSpeed(bullet));
+            StartCoroutine(ControlBulletSpeed(bullet, GameObjectPool.GetSpawnVersion(bulletObj)));
         }
     }
 
-    private IEnumerator ControlBulletSpeed(FairyBullet bullet)
+    private IEnumerator ControlBulletSpeed(FairyBullet bullet, int spawnVersion)
     {
-        if (bullet == null) yield break;
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         float t = 0f;
-        while (t < accelerationTime && bullet != null)
+        while (t < accelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             float speed = Mathf.Lerp(initialSpeed, burstSpeed, t / accelerationTime);
             bullet.SetSpeed(speed);
@@ -210,13 +219,13 @@ public class Boss360Pattern : MonoBehaviour
             yield return null;
         }
 
-        if (bullet == null) yield break;
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         bullet.SetSpeed(burstSpeed);
         yield return new WaitForSeconds(burstDuration);
 
-        if (bullet == null) yield break;
+        if (!GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion)) yield break;
         t = 0f;
-        while (t < decelerationTime && bullet != null)
+        while (t < decelerationTime && GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             float speed = Mathf.Lerp(burstSpeed, finalSpeed, t / decelerationTime);
             bullet.SetSpeed(speed);
@@ -224,7 +233,7 @@ public class Boss360Pattern : MonoBehaviour
             yield return null;
         }
 
-        if (bullet != null)
+        if (GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
         {
             bullet.SetSpeed(finalSpeed);
         }

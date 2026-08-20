@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d72eaa62192b48bf8b847dadac845288, type: 3}
+  m_Name: AlternatingSpiralSequence
+  m_EditorClassIdentifier:
+  patterns:
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3491833684876513485, guid: 864ac1fa579b258488de02671e17401e, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 13
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 1762511249922738118, guid: 98e22ad6bd61c3e4eb563342d2f0dff0, type: 3}
+      setsToShoot: 7
+      bulletsPerSet: 13
+      rotationStep: 7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 1
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3491833684876513485, guid: 864ac1fa579b258488de02671e17401e, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 13
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 1762511249922738118, guid: 98e22ad6bd61c3e4eb563342d2f0dff0, type: 3}
+      setsToShoot: 7
+      bulletsPerSet: 13
+      rotationStep: 7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 1
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3491833684876513485, guid: 864ac1fa579b258488de02671e17401e, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 13
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 1762511249922738118, guid: 98e22ad6bd61c3e4eb563342d2f0dff0, type: 3}
+      setsToShoot: 7
+      bulletsPerSet: 13
+      rotationStep: 7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 3491833684876513485, guid: 864ac1fa579b258488de02671e17401e, type: 3}
+      setsToShoot: 8
+      bulletsPerSet: 13
+      rotationStep: -7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  - template:
+      fireSound: {fileID: 8300000, guid: 55c7a9fff573a9c41bd7b1f78e42dee3, type: 3}
+      patternName: "6\uC790\uD328\uD134"
+      bulletPrefab: {fileID: 1762511249922738118, guid: 98e22ad6bd61c3e4eb563342d2f0dff0, type: 3}
+      setsToShoot: 7
+      bulletsPerSet: 13
+      rotationStep: 7
+      spawnOffset: 0.2
+      shootInterval: 0.06
+      freezeTime: 0
+      initialSpeed: 0
+      burstSpeed: 5
+      finalSpeed: 1.5
+      speedIncreasePerSet: 0.3
+      accelerationTime: 0
+      burstDuration: 0.1
+      decelerationTime: 0
+      delayAfterPattern: 0
+  loopPatterns: 0
+  repeatCount: 8

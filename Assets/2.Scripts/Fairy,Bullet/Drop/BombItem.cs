@@ -11,7 +11,7 @@ public class BombItem : MonoBehaviour
             {
                 ui.AddBomb(1);
             }
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
         }
     }
 }

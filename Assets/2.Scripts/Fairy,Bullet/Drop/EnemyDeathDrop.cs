@@ -14,6 +14,13 @@ public class EnemyDeathDrop : MonoBehaviour
     [SerializeField] private float bombChance = 2f;
     [SerializeField] private float offsetRange = 0.5f;
 
+    private void Awake()
+    {
+        GameObjectPool.Prewarm(powerUpPrefab, 8);
+        GameObjectPool.Prewarm(bigPowerUpPrefab, 2);
+        GameObjectPool.Prewarm(bombPrefab, 2);
+    }
+
     public void DropItems()
     {
         Spawn(powerUpPrefab);
@@ -41,7 +48,7 @@ public class EnemyDeathDrop : MonoBehaviour
             Random.Range(-offsetRange, offsetRange),
             0f);
 
-        Instantiate(prefab, transform.position + randomOffset, Quaternion.identity);
+        GameObjectPool.Spawn(prefab, transform.position + randomOffset, Quaternion.identity);
     }
 
     private void OnValidate()

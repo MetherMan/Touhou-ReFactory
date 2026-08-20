@@ -12,8 +12,10 @@ public class FairyShooter : MonoBehaviour
     }
 
     [Header("탄환 관리")]
-    private List<GameObject> activeBullets = new List<GameObject>();
     private Coroutine laserStreamCoroutine;
+    private readonly List<BulletData> bulletDataBuffer = new List<BulletData>(105);
+    private readonly GameObject[] layerPrefabBuffer = new GameObject[7];
+    private readonly int[] layerCountBuffer = new int[7];
 
     [Header("탄환 정지")]
     [SerializeField] private float bulletFreezeTime = 0.3f;
@@ -49,6 +51,7 @@ public class FairyShooter : MonoBehaviour
 
     [Header("개별 탄환 발사 딜레이")]
     [SerializeField] private float bulletLaunchDelay = 0.01f;
+    [SerializeField, Min(0)] private int standardBulletPrewarmCount = 32;
 
     [Header("레이어 속도")]
     [SerializeField] private float[] initialSpeeds = new float[7];
@@ -71,8 +74,9 @@ public class FairyShooter : MonoBehaviour
 
     private void Start()
     {
-        player = GameObject.FindWithTag("Player");
+        player = CombatRegistry.Player;
         currentHP = maxHP;
+        PrewarmBulletPools();
 
         if (initialSpeeds.Length == 7 && initialSpeeds[0] == 0)
         {
@@ -136,30 +140,34 @@ public class FairyShooter : MonoBehaviour
         float baseAngle = Mathf.Atan2(baseDirection.y, baseDirection.x) * Mathf.Rad2Deg;
         float startAngle = baseAngle - spreadAngle / 2f;
 
-        List<BulletData> bulletDataList = new List<BulletData>();
-
-        GameObject[] layerPrefabs = { layer1BulletPrefab, layer2BulletPrefab, layer3BulletPrefab, layer4BulletPrefab, layer5BulletPrefab, layer6BulletPrefab, layer7BulletPrefab };
-        int[] layerCounts = { layer1BulletCount, layer2BulletCount, layer3BulletCount, layer4BulletCount, layer5BulletCount, layer6BulletCount, layer7BulletCount };
+        bulletDataBuffer.Clear();
+        FillLayerBuffers();
 
         for (int layer = 0; layer < 7; layer++)
         {
-            float angleStep = layerCounts[layer] > 1 ? spreadAngle / (layerCounts[layer] - 1) : 0f;
-            for (int i = 0; i < layerCounts[layer]; i++)
+            float angleStep = layerCountBuffer[layer] > 1 ? spreadAngle / (layerCountBuffer[layer] - 1) : 0f;
+            for (int i = 0; i < layerCountBuffer[layer]; i++)
             {
-                GameObject prefab = layerPrefabs[layer] != null ? layerPrefabs[layer] : bulletPrefab;
-                GameObject bulletObj = Instantiate(prefab, firePoint.position, Quaternion.identity);
+                GameObject prefab = layerPrefabBuffer[layer] != null ? layerPrefabBuffer[layer] : bulletPrefab;
+                GameObject bulletObj = GameObjectPool.Spawn(prefab, firePoint.position, Quaternion.identity);
+                if (bulletObj == null)
+                {
+                    continue;
+                }
 
                 FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
                 if (bullet != null)
                 {
+                    int spawnVersion = GameObjectPool.GetSpawnVersion(bulletObj);
                     bullet.Freeze();
                     float spreadedAngle = startAngle + i * angleStep;
                     Vector2 spreadDir = new Vector2(Mathf.Cos(spreadedAngle * Mathf.Deg2Rad), Mathf.Sin(spreadedAngle * Mathf.Deg2Rad)).normalized;
-                    StartCoroutine(DelayedLaunchBullet(bullet, i * bulletLaunchDelay, baseDirection, initialSpeeds[layer]));
+                    StartCoroutine(DelayedLaunchBullet(bullet, spawnVersion, i * bulletLaunchDelay, baseDirection, initialSpeeds[layer]));
 
-                    bulletDataList.Add(new BulletData
+                    bulletDataBuffer.Add(new BulletData
                     {
                         bullet = bullet,
+                        spawnVersion = spawnVersion,
                         spreadDirection = spreadDir,
                         initialSpeed = initialSpeeds[layer],
                         burstSpeed = burstSpeeds[layer],
@@ -169,15 +177,54 @@ public class FairyShooter : MonoBehaviour
             }
         }
 
-        StartCoroutine(ControlBulletSpeedAndSpread(bulletDataList, baseDirection));
+        StartCoroutine(ControlBulletSpeedAndSpread(bulletDataBuffer, baseDirection));
 
         if (movement != null) movement.enabled = true;
     }
 
-    IEnumerator DelayedLaunchBullet(FairyBullet bullet, float delay, Vector2 direction, float speed)
+    private void FillLayerBuffers()
+    {
+        layerPrefabBuffer[0] = layer1BulletPrefab;
+        layerPrefabBuffer[1] = layer2BulletPrefab;
+        layerPrefabBuffer[2] = layer3BulletPrefab;
+        layerPrefabBuffer[3] = layer4BulletPrefab;
+        layerPrefabBuffer[4] = layer5BulletPrefab;
+        layerPrefabBuffer[5] = layer6BulletPrefab;
+        layerPrefabBuffer[6] = layer7BulletPrefab;
+
+        layerCountBuffer[0] = layer1BulletCount;
+        layerCountBuffer[1] = layer2BulletCount;
+        layerCountBuffer[2] = layer3BulletCount;
+        layerCountBuffer[3] = layer4BulletCount;
+        layerCountBuffer[4] = layer5BulletCount;
+        layerCountBuffer[5] = layer6BulletCount;
+        layerCountBuffer[6] = layer7BulletCount;
+    }
+
+    private void PrewarmBulletPools()
+    {
+        FillLayerBuffers();
+        int fallbackCount = standardBulletPrewarmCount;
+
+        for (int i = 0; i < layerPrefabBuffer.Length; i++)
+        {
+            if (layerPrefabBuffer[i] == null)
+            {
+                fallbackCount += Mathf.Max(0, layerCountBuffer[i]);
+            }
+            else
+            {
+                GameObjectPool.Prewarm(layerPrefabBuffer[i], Mathf.Max(0, layerCountBuffer[i]));
+            }
+        }
+
+        GameObjectPool.Prewarm(bulletPrefab, fallbackCount);
+    }
+
+    IEnumerator DelayedLaunchBullet(FairyBullet bullet, int spawnVersion, float delay, Vector2 direction, float speed)
     {
         yield return new WaitForSeconds(bulletFreezeTime + delay);
-        if (bullet != null)
+        if (GameObjectPool.IsSpawnVersionCurrent(bullet, spawnVersion))
             bullet.Launch(direction, speed);
     }
 
@@ -189,7 +236,7 @@ public class FairyShooter : MonoBehaviour
             float t = elapsed / accelerationTime;
             foreach (var data in bullets)
             {
-                if (data.bullet != null)
+                if (GameObjectPool.IsSpawnVersionCurrent(data.bullet, data.spawnVersion))
                 {
                     data.bullet.SetDirection(Vector2.Lerp(baseDirection, data.spreadDirection, t));
                     data.bullet.SetSpeed(Mathf.Lerp(data.initialSpeed, data.burstSpeed, t));
@@ -202,7 +249,9 @@ public class FairyShooter : MonoBehaviour
         elapsed = 0f;
         while (elapsed < burstDuration)
         {
-            foreach (var data in bullets) if (data.bullet != null) data.bullet.SetSpeed(data.burstSpeed);
+            foreach (var data in bullets)
+                if (GameObjectPool.IsSpawnVersionCurrent(data.bullet, data.spawnVersion))
+                    data.bullet.SetSpeed(data.burstSpeed);
             elapsed += Time.deltaTime;
             yield return null;
         }
@@ -213,18 +262,26 @@ public class FairyShooter : MonoBehaviour
             float t = elapsed / decelerationTime;
             foreach (var data in bullets)
             {
-                if (data.bullet != null) data.bullet.SetSpeed(Mathf.Lerp(data.burstSpeed, data.finalSpeed, t));
+                if (GameObjectPool.IsSpawnVersionCurrent(data.bullet, data.spawnVersion))
+                    data.bullet.SetSpeed(Mathf.Lerp(data.burstSpeed, data.finalSpeed, t));
             }
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        foreach (var data in bullets) if (data.bullet != null) data.bullet.SetSpeed(data.finalSpeed);
+        foreach (var data in bullets)
+            if (GameObjectPool.IsSpawnVersionCurrent(data.bullet, data.spawnVersion))
+                data.bullet.SetSpeed(data.finalSpeed);
     }
 
     void SpawnBullet(Vector2 direction)
     {
-        GameObject bulletObj = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+        GameObject bulletObj = GameObjectPool.Spawn(bulletPrefab, firePoint.position, Quaternion.identity);
+        if (bulletObj == null)
+        {
+            return;
+        }
+
         FairyBullet bullet = bulletObj.GetComponent<FairyBullet>();
         if (bullet != null)
         {
@@ -269,6 +326,7 @@ public class FairyShooter : MonoBehaviour
     private class BulletData
     {
         public FairyBullet bullet;
+        public int spawnVersion;
         public Vector2 spreadDirection;
         public float initialSpeed;
         public float burstSpeed;

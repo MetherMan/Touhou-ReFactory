@@ -9,16 +9,22 @@ public class FairyBullet : MonoBehaviour
     private float rotationSpeed;
     private bool isActive = true;
     private Camera mainCamera;
+    private float defaultSpeed;
 
     public GameObject HitEffectPrefab => hitEffectPrefab;
 
     private void Awake()
     {
         mainCamera = Camera.main;
+        defaultSpeed = speed;
     }
 
     private void OnEnable()
     {
+        moveDirection = Vector2.zero;
+        rotationSpeed = 0f;
+        speed = defaultSpeed;
+        isActive = true;
         CombatRegistry.RegisterEnemyProjectile(gameObject);
     }
 
@@ -83,7 +89,7 @@ public class FairyBullet : MonoBehaviour
         if (viewPosition.x < 0f || viewPosition.x > 1f ||
             viewPosition.y < 0f || viewPosition.y > 1f)
         {
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
         }
     }
 
@@ -102,7 +108,7 @@ public class FairyBullet : MonoBehaviour
     {
         if (collision.CompareTag(GameTags.PlayerBullet))
         {
-            Destroy(gameObject);
+            GameObjectPool.Despawn(gameObject);
         }
     }
 }

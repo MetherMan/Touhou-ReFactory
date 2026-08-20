@@ -17,8 +17,6 @@ public class BeamPatternData
     [Tooltip("회전 중에는 애니메이션 멈춤, 패턴 완료 후 재생")]
     public bool disableAnimationDuringRotation = false;
 
-    [HideInInspector] public List<GameObject> currentBeamList;
-
     [Header("빔 탄환 설정")]
     public GameObject beamBulletPrefab;
     public int beamBulletCount = 20;

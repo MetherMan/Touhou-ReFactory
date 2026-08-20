@@ -1,0 +1,33 @@
+{
+    "generatedAtUtc": "2026-08-20T07:37:06.2501412Z",
+    "unityVersion": "6000.3.7f1",
+    "platform": "WindowsEditor",
+    "withoutPrewarm": {
+        "phase": "without-prewarm",
+        "iterations": 30,
+        "burstSize": 200,
+        "averageMainThreadMs": 6.21214,
+        "p95MainThreadMs": 7.6973,
+        "averageGcBytesPerFrame": 41428,
+        "peakGcBytesPerFrame": 422647,
+        "firstBurstSpawnMs": 3.8132,
+        "averageSpawnMs": 0.8241533333333334,
+        "p95SpawnMs": 0.9482,
+        "instantiateCountDuringMeasurement": 200,
+        "reusedCountDuringMeasurement": 5800
+    },
+    "withPrewarm": {
+        "phase": "with-prewarm",
+        "iterations": 30,
+        "burstSize": 200,
+        "averageMainThreadMs": 5.416676,
+        "p95MainThreadMs": 6.7564,
+        "averageGcBytesPerFrame": 30362,
+        "peakGcBytesPerFrame": 53955,
+        "firstBurstSpawnMs": 0.8765,
+        "averageSpawnMs": 0.729173333333333,
+        "p95SpawnMs": 0.8765,
+        "instantiateCountDuringMeasurement": 0,
+        "reusedCountDuringMeasurement": 6000
+    }
+}

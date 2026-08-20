@@ -45,6 +45,16 @@ public class PlayerHealth : MonoBehaviour
         lives = Mathf.Max(1, lives);
     }
 
+    private void OnEnable()
+    {
+        CombatRegistry.RegisterPlayer(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        CombatRegistry.UnregisterPlayer(gameObject);
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (isRespawning || isDead || !collision.CompareTag(GameTags.EnemyBullet))
@@ -57,11 +67,11 @@ public class PlayerHealth : MonoBehaviour
         FairyBullet bullet = collision.GetComponent<FairyBullet>();
         if (bullet != null && bullet.HitEffectPrefab != null)
         {
-            Instantiate(bullet.HitEffectPrefab, collision.transform.position, Quaternion.identity);
+            GameObjectPool.Spawn(bullet.HitEffectPrefab, collision.transform.position, Quaternion.identity);
         }
 
         Die();
-        Destroy(collision.gameObject);
+        GameObjectPool.Despawn(collision.gameObject);
     }
 
     /// <summary>

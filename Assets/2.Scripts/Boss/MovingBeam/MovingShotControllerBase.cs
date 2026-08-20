@@ -159,13 +159,19 @@ public abstract class MovingShotControllerBase : MonoBehaviour
     [Tooltip("위로 이동하는 속도")]
     public float moveUpSpeed = 5f;
 
-    protected List<GameObject> beamTrailList = new List<GameObject>();
-    protected List<GameObject> activeBullets = new List<GameObject>();
+    protected readonly List<PooledObjectHandle> beamTrailList = new List<PooledObjectHandle>();
     protected GameObject activeEnergyBall;
     protected GameObject activeVisualBeam;
 
     protected virtual void Start()
     {
+        int prewarmCount = bulletOffsets == null ? 0 : Mathf.Max(0, bulletOffsets.Length * bulletsPerSpawn * 2);
+        GameObjectPool.Prewarm(bulletPrefab, prewarmCount);
+        int trailCount = useBeamTrail && beamTrailInterval > 0f
+            ? Mathf.CeilToInt(Mathf.Max(smoothDuration, impulseDuration) / beamTrailInterval) + 1
+            : 1;
+        GameObjectPool.Prewarm(visualBeamPrefab, Mathf.Clamp(trailCount, 1, 64));
+        GameObjectPool.Prewarm(energyBallPrefab, useEnergyBall ? 1 : 0);
         StartCoroutine(PatternSequence());
     }
 
@@ -226,7 +232,7 @@ public abstract class MovingShotControllerBase : MonoBehaviour
         OnBeforeBeamCreate();
         if (useEnergyBall && energyBallPrefab != null)
         {
-            activeEnergyBall = Instantiate(energyBallPrefab, (Vector2)transform.position + energyBallOffset, Quaternion.identity);
+            activeEnergyBall = GameObjectPool.Spawn(energyBallPrefab, (Vector2)transform.position + energyBallOffset, Quaternion.identity);
         }
 
         Animator beamAnimator = null;
@@ -235,7 +241,7 @@ public abstract class MovingShotControllerBase : MonoBehaviour
         if (showVisualBeam && visualBeamPrefab != null)
         {
             Quaternion rotation = Quaternion.Euler(0f, 0f, visualBeamAngle + visualBeamRotationOffset);
-            activeVisualBeam = Instantiate(visualBeamPrefab, (Vector2)transform.position + visualBeamOffset, rotation);
+            activeVisualBeam = GameObjectPool.Spawn(visualBeamPrefab, (Vector2)transform.position + visualBeamOffset, rotation);
             beamScript = activeVisualBeam.GetComponent<FlandreBeam>();
             if (beamScript != null) beamScript.DisableAutoDestroy();
 
@@ -295,12 +301,12 @@ public abstract class MovingShotControllerBase : MonoBehaviour
         OnBeforeBeamDestroy(activeVisualBeam);
         if (activeVisualBeam != null)
         {
-            Destroy(activeVisualBeam);
+            GameObjectPool.Despawn(activeVisualBeam);
             activeVisualBeam = null;
         }
         if (activeEnergyBall != null)
         {
-            Destroy(activeEnergyBall);
+            GameObjectPool.Despawn(activeEnergyBall);
             activeEnergyBall = null;
         }
 
@@ -469,7 +475,11 @@ public abstract class MovingShotControllerBase : MonoBehaviour
         if (originalBeam == null || visualBeamPrefab == null) return;
 
         Quaternion rotation = Quaternion.Euler(0f, 0f, visualBeamAngle + visualBeamRotationOffset);
-        GameObject trailBeam = Instantiate(visualBeamPrefab, originalBeam.transform.position, rotation);
+        GameObject trailBeam = GameObjectPool.Spawn(visualBeamPrefab, originalBeam.transform.position, rotation);
+        if (trailBeam == null)
+        {
+            return;
+        }
 
         FlandreBeam trailBeamScript = trailBeam.GetComponent<FlandreBeam>();
         if (trailBeamScript != null) trailBeamScript.DisableAutoDestroy();
@@ -482,18 +492,20 @@ public abstract class MovingShotControllerBase : MonoBehaviour
             spriteRenderer.color = color;
         }
 
-        beamTrailList.Add(trailBeam);
-        StartCoroutine(FadeOutBeamTrail(trailBeam));
+        PooledObjectHandle trailHandle = GameObjectPool.Capture(trailBeam);
+        beamTrailList.Add(trailHandle);
+        StartCoroutine(FadeOutBeamTrail(trailHandle));
     }
 
-    protected virtual IEnumerator FadeOutBeamTrail(GameObject trailBeam)
+    protected virtual IEnumerator FadeOutBeamTrail(PooledObjectHandle trailHandle)
     {
+        GameObject trailBeam = trailHandle.Instance;
         float elapsed = 0f;
         SpriteRenderer spriteRenderer = trailBeam.GetComponent<SpriteRenderer>();
 
         if (spriteRenderer != null)
         {
-            while (elapsed < trailBeamFadeTime)
+            while (elapsed < trailBeamFadeTime && trailHandle.IsValid)
             {
                 elapsed += Time.deltaTime;
                 float alpha = Mathf.Lerp(trailBeamAlpha, 0f, elapsed / trailBeamFadeTime);
@@ -504,20 +516,21 @@ public abstract class MovingShotControllerBase : MonoBehaviour
             }
         }
 
-        if (beamTrailList.Contains(trailBeam))
-            beamTrailList.Remove(trailBeam);
-        Destroy(trailBeam);
+        if (!trailHandle.IsValid)
+        {
+            yield break;
+        }
+
+        beamTrailList.RemoveAll(handle =>
+            handle.Instance == trailHandle.Instance && handle.SpawnVersion == trailHandle.SpawnVersion);
+        trailHandle.Despawn();
     }
 
     protected virtual void ClearBeamTrail()
     {
-        foreach (GameObject beam in beamTrailList)
+        foreach (PooledObjectHandle beam in beamTrailList)
         {
-            if (beam != null)
-            {
-                StopCoroutine("FadeOutBeamTrail");
-                Destroy(beam);
-            }
+            beam.Despawn();
         }
         beamTrailList.Clear();
     }
@@ -535,7 +548,7 @@ public abstract class MovingShotControllerBase : MonoBehaviour
 
     protected virtual void SpawnBullets(Vector2 position, float fireAngle, float offsetAngle, float speed)
     {
-        if (!spawnBullets || bulletPrefab == null || bulletOffsets.Length == 0) return;
+        if (!spawnBullets || bulletPrefab == null || bulletOffsets == null || bulletOffsets.Length == 0) return;
 
         position += visualBeamOffset;
         Vector2 beamDir = new Vector2(Mathf.Cos(offsetAngle * Mathf.Deg2Rad), Mathf.Sin(offsetAngle * Mathf.Deg2Rad));
@@ -565,9 +578,11 @@ public abstract class MovingShotControllerBase : MonoBehaviour
     protected virtual void SpawnSingleBullet(Vector2 position, float fireAngle, float speed)
     {
         Quaternion rotation = Quaternion.Euler(0, 0, fireAngle);
-        GameObject bulletObj = Instantiate(bulletPrefab, position, rotation);
-
-        activeBullets.Add(bulletObj);
+        GameObject bulletObj = GameObjectPool.Spawn(bulletPrefab, position, rotation);
+        if (bulletObj == null)
+        {
+            return;
+        }
 
         if (bulletSpawnSound != null && SoundManager.Instance != null)
         {
@@ -611,37 +626,32 @@ public abstract class MovingShotControllerBase : MonoBehaviour
 
         if (activeVisualBeam != null)
         {
-            Destroy(activeVisualBeam);
+            GameObjectPool.Despawn(activeVisualBeam);
             activeVisualBeam = null;
         }
 
         if (activeEnergyBall != null)
         {
-            Destroy(activeEnergyBall);
+            GameObjectPool.Despawn(activeEnergyBall);
             activeEnergyBall = null;
         }
 
-        foreach (GameObject beam in beamTrailList)
+        foreach (PooledObjectHandle beam in beamTrailList)
         {
-            if (beam != null)
-            {
-                Destroy(beam);
-            }
+            beam.Despawn();
         }
         beamTrailList.Clear();
 
-        foreach (GameObject bullet in activeBullets)
-        {
-            if (bullet != null)
-            {
-                Destroy(bullet);
-            }
-        }
-        activeBullets.Clear();
+        CombatRegistry.VisitEnemyProjectiles(DespawnEnemyProjectile);
     }
 
     protected virtual void OnDestroy()
     {
         ClearAllProjectiles();
+    }
+
+    private static void DespawnEnemyProjectile(GameObject projectile)
+    {
+        GameObjectPool.Despawn(projectile);
     }
 }
