@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class FlandreBeam : MonoBehaviour
+public class FlandreBeam : MonoBehaviour, IPoolable
 {
     [SerializeField] public float lifetime = 1f;
     [SerializeField] private bool autoDestroy = true;
@@ -14,6 +14,7 @@ public class FlandreBeam : MonoBehaviour
     private Color defaultColor;
     private float defaultLifetime;
     private bool defaultAutoDestroy;
+    private Coroutine autoReturnCoroutine;
 
     private void Awake()
     {
@@ -48,9 +49,28 @@ public class FlandreBeam : MonoBehaviour
         }
     }
 
-    private void Start()
+    public void OnSpawnedFromPool()
     {
-        if (!autoDestroy) return;
+        StopAutoReturn();
+        autoReturnCoroutine = StartCoroutine(AutoReturnAfterSetup());
+    }
+
+    public void OnReturnedToPool()
+    {
+        StopAutoReturn();
+    }
+
+    private System.Collections.IEnumerator AutoReturnAfterSetup()
+    {
+        // 최초 Instantiate 때도 PooledInstance가 붙고 발사기가 설정을 마칠 시간을 보장합니다.
+        yield return null;
+
+        if (!autoDestroy)
+        {
+            autoReturnCoroutine = null;
+            yield break;
+        }
+
         if (animator != null)
         {
             AnimatorClipInfo[] clipInfo = animator.GetCurrentAnimatorClipInfo(0);
@@ -59,7 +79,10 @@ public class FlandreBeam : MonoBehaviour
                 lifetime = clipInfo[0].clip.length;
             }
         }
-        GameObjectPool.Despawn(gameObject, lifetime);
+
+        yield return new WaitForSeconds(Mathf.Max(0f, lifetime));
+        autoReturnCoroutine = null;
+        GameObjectPool.Despawn(gameObject);
     }
 
     public void SetLifetime(float time)
@@ -70,6 +93,23 @@ public class FlandreBeam : MonoBehaviour
     public void DisableAutoDestroy()
     {
         autoDestroy = false;
+        StopAutoReturn();
+    }
+
+    private void OnDisable()
+    {
+        StopAutoReturn();
+    }
+
+    private void StopAutoReturn()
+    {
+        if (autoReturnCoroutine == null)
+        {
+            return;
+        }
+
+        StopCoroutine(autoReturnCoroutine);
+        autoReturnCoroutine = null;
     }
 
     private void OnTriggerEnter2D(Collider2D other)

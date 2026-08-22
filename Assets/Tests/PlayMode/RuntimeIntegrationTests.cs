@@ -7,6 +7,13 @@ using UnityEngine.TestTools;
 
 public sealed class RuntimeIntegrationTests
 {
+    [SetUp]
+    public void SetUp()
+    {
+        GameObjectPool.ClearInactive();
+        GameObjectPool.ResetStatistics();
+    }
+
     [TearDown]
     public void TearDown()
     {
@@ -31,6 +38,27 @@ public sealed class RuntimeIntegrationTests
         Assert.That(GameObjectPool.ReusedCount, Is.EqualTo(1));
 
         GameObjectPool.Despawn(second);
+        Object.Destroy(prefab);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator AutoReturningBeam_StillReturnsAfterReuse()
+    {
+        var prefab = new GameObject("AutoReturningBeamPrefab");
+        prefab.SetActive(false);
+        FlandreBeam prefabBeam = prefab.AddComponent<FlandreBeam>();
+        prefabBeam.lifetime = 0.01f;
+
+        GameObject first = GameObjectPool.Spawn(prefab, Vector3.zero, Quaternion.identity);
+        yield return new WaitForSeconds(0.05f);
+        Assert.That(first.activeSelf, Is.False);
+
+        GameObject second = GameObjectPool.Spawn(prefab, Vector3.one, Quaternion.identity);
+        Assert.That(second, Is.SameAs(first));
+        yield return new WaitForSeconds(0.05f);
+        Assert.That(second.activeSelf, Is.False);
+
         Object.Destroy(prefab);
         yield return null;
     }

@@ -181,6 +181,13 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
             GameObjectPool.Prewarm(benchmarkPrefab, burstSize);
         }
 
+        // Finish deferred cleanup from the previous phase before opening the next
+        // measurement window. Without this isolation, the cold phase's destroyed
+        // objects can make a later warm frame pay unrelated unload/GC work.
+        yield return Resources.UnloadUnusedAssets();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
         // Prewarm and deferred Destroy work must finish before the measured window.
         // Otherwise the warm phase incorrectly includes the preparation cost that
         // is intentionally paid during loading, not while the pattern is firing.
@@ -196,6 +203,14 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
             Profiler.logFile = profilerPath;
             Profiler.enableBinaryLog = true;
             Profiler.enabled = true;
+
+            // Binary logging allocates its buffers asynchronously in the Editor.
+            // Keep that one-time setup outside the combat measurement window so a
+            // logger initialization frame cannot distort either phase.
+            for (int frame = 0; frame < 3; frame++)
+            {
+                yield return null;
+            }
         }
 
         var mainThreadRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", iterations * 2 + 8);

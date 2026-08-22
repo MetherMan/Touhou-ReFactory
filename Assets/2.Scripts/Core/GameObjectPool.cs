@@ -82,6 +82,7 @@ public static class GameObjectPool
         }
 
         marker.Initialize(prefab);
+        marker.PrepareForSpawn(position, rotation);
         InstantiatedCount++;
         return instance;
     }
@@ -104,7 +105,7 @@ public static class GameObjectPool
             Pools.Add(prefab, pool);
         }
 
-        RemoveDestroyedEntriesFromTop(pool);
+        RemoveDestroyedEntries(pool);
 
         while (pool.Count < count)
         {
@@ -117,6 +118,7 @@ public static class GameObjectPool
 
             marker.Initialize(prefab);
             InstantiatedCount++;
+            marker.PrepareForSpawn(instance.transform.position, instance.transform.rotation);
             ReturnNow(marker);
         }
     }
@@ -166,7 +168,7 @@ public static class GameObjectPool
             Pools.Add(prefab, pool);
         }
 
-        RemoveDestroyedEntriesFromTop(pool);
+        RemoveDestroyedEntries(pool);
 
         if (pool.Count >= DefaultCapacityPerPrefab)
         {
@@ -222,7 +224,7 @@ public static class GameObjectPool
             return 0;
         }
 
-        RemoveDestroyedEntriesFromTop(pool);
+        RemoveDestroyedEntries(pool);
         return pool.Count;
     }
 
@@ -259,13 +261,33 @@ public static class GameObjectPool
         DestroyObject(instance);
     }
 
-    private static void RemoveDestroyedEntriesFromTop(Stack<PooledInstance> pool)
+    private static void RemoveDestroyedEntries(Stack<PooledInstance> pool)
     {
         // 씬 언로드 시 비활성 풀 인스턴스는 함께 파괴됩니다. 같은 프리팹 에셋 키는
-        // 유지될 수 있으므로 다음 Prewarm 전에 Unity의 fake-null 참조를 제거합니다.
-        while (pool.Count > 0 && pool.Peek() == null)
+        // 유지될 수 있으므로 Unity의 fake-null 참조를 스택 위치와 관계없이 제거합니다.
+        bool containsDestroyedEntry = false;
+        foreach (PooledInstance marker in pool)
         {
-            pool.Pop();
+            if (marker == null)
+            {
+                containsDestroyedEntry = true;
+                break;
+            }
+        }
+
+        if (!containsDestroyedEntry)
+        {
+            return;
+        }
+
+        PooledInstance[] entries = pool.ToArray();
+        pool.Clear();
+        for (int i = entries.Length - 1; i >= 0; i--)
+        {
+            if (entries[i] != null)
+            {
+                pool.Push(entries[i]);
+            }
         }
     }
 

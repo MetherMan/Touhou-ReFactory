@@ -25,7 +25,7 @@ flowchart LR
 | Data | Wave/Pattern 값과 실행 순서 |
 | Controller | 데이터 순회, 타이밍, 상태 전이 |
 | Calculator | 탄 배치, formation, 메뉴 index 같은 순수 계산 |
-| Pool | 생성, 재사용, 반환, 통계, 버전 검증 |
+| Pool | 생성, 재사용, 상태 복원, 반환, 통계, 버전 검증 |
 | Registry | 현재 활성 전투 객체의 등록과 snapshot 순회 |
 | View/UI | 이벤트 구독과 표시 |
 
@@ -62,13 +62,15 @@ Controller는 인스펙터에 인라인 배열을 가지지 않습니다. WaveMa
 ```mermaid
 stateDiagram-v2
     [*] --> Prepared: Prewarm
-    Prepared --> Active: Spawn / version++
-    Active --> Prepared: Despawn / reset state
+    Prepared --> Active: Spawn / reset state / version++ / OnSpawnedFromPool
+    Active --> Prepared: OnReturnedToPool / reset state / Despawn
     Active --> Active: stale callback ignored
     Prepared --> Destroyed: capacity exceeded / cleanup
 ```
 
-`OnEnable/OnDisable`은 Registry 등록과 해제를 담당하고, 컴포넌트별 재사용 상태는 Spawn/Despawn 시점에 복원합니다. 지연 작업은 `PooledObjectHandle`이 보관한 SpawnVersion이 현재와 일치할 때만 반환할 수 있습니다.
+`PooledInstance`는 최초 생성 시 원래 local scale과 Rigidbody/Trail 참조, `IPoolable` 구현 컴포넌트를 캐시합니다. Spawn/Despawn마다 Transform scale, 2D·3D velocity와 angular velocity, Trail을 공통 복원하고 `IPoolable` callback을 호출합니다. 각 탄의 `OnEnable/OnDisable`은 Registry와 고유 이동 상태를 담당합니다.
+
+비활성 Stack은 top뿐 아니라 중간에 파괴된 Unity fake-null 항목도 전수 정리합니다. 따라서 외부 파괴가 섞여도 `GetInactiveCount`와 Prewarm 목표 수량이 실제 살아 있는 인스턴스 수와 일치합니다. 지연 작업은 `PooledObjectHandle`이 보관한 SpawnVersion이 현재와 일치할 때만 반환할 수 있습니다.
 
 ## 테스트 어셈블리
 

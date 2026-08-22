@@ -8,13 +8,12 @@
 |---|---:|---:|---:|
 | 측정 중 Instantiate | 200 | 0 | -100% |
 | 재사용 횟수 | 5,800 | 6,000 | +200 |
-| 첫 burst 생성 CPU | 3.813 ms | 0.877 ms | -77.0% |
-| Main Thread 평균 | 6.212 ms | 5.417 ms | -12.8% |
-| Main Thread P95 | 7.697 ms | 6.756 ms | -12.2% |
-| GC Alloc 평균/프레임 | 41,428 B | 30,362 B | -26.7% |
-| GC Alloc 최대/프레임 | 422,647 B | 53,955 B | -87.2% |
+| 첫 burst 생성 CPU | 6.092 ms | 0.883 ms | -85.5% |
+| Spawn marker 평균 | 0.906 ms | 0.775 ms | -14.5% |
+| Spawn marker P95 | 1.247 ms | 1.002 ms | -19.6% |
+| Main Thread P95 | 2.277 ms | 2.219 ms | -2.5% |
 
-최신 동일 조건 실행에서는 Main Thread 평균과 P95도 함께 감소했습니다. 다만 Editor 전체 Main Thread에는 에디터 작업과 Profiler binary logging이 포함되므로 한 번의 수치만 성능 보장으로 일반화하지 않았습니다. 풀 내부 확정 카운터(`Instantiate 200 → 0`), `PoolBenchmark.SpawnBurst` 전용 마커, GC 평균·peak와 원본 JSON/`.raw`를 함께 보관했습니다.
+최신 동일 조건 실행에서는 신규 생성 제거와 첫 burst, Spawn marker 평균·P95가 함께 개선됐습니다. 다만 Editor 전체 Main Thread에는 에디터 작업과 Profiler binary logging이 포함됩니다. 최종 cold 실행에도 첫 logger frame의 10.6MB allocation 이상치가 있어 평균값은 대표 수치에서 제외했고, 전체 값은 가공하지 않은 JSON과 `.raw`에 남겼습니다. 풀 내부 확정 카운터(`Instantiate 200 → 0`), 전용 `PoolBenchmark.SpawnBurst` 마커와 P95를 중심으로 판단했습니다.
 
 ![예열 전 동일 패턴](ProfilerCaptures/without-prewarm.png)
 
@@ -27,6 +26,7 @@
 - 200발 동시 생성/반환을 30회 반복, 총 Spawn 요청 6,000회
 - cold: 풀을 비운 뒤 측정 시작
 - warm: 200개를 먼저 Prewarm하고 준비 작업이 끝난 뒤 측정 시작
+- phase 격리: 이전 객체 unload·GC와 Profiler binary logger 초기화를 측정 전에 완료
 - 측정 구간: Main Thread, GC Allocated In Frame, 전용 `PoolBenchmark.SpawnBurst` 마커
 - 캡처용 시각 오브젝트 생성과 PNG 인코딩은 측정 구간 밖
 
@@ -53,7 +53,7 @@ Boss와 Wave 단위 적은 체력, 이동, 페이즈 코루틴, UI 연결을 모
 
 ## 재사용 안전성
 
-풀에서 같은 GameObject가 다른 투사체로 재사용되면 과거 지연 코루틴이 새 상태를 건드릴 수 있습니다. `PooledInstance`는 활성화마다 `SpawnVersion`을 증가시키고, 지연 작업은 캡처한 버전과 현재 버전이 같을 때만 동작합니다. `OnEnable/OnDisable`에서는 이동, 회전, 가속, Animator, SpriteRenderer, Registry 등록 상태를 복원합니다.
+풀에서 같은 GameObject가 다른 투사체로 재사용되면 과거 지연 코루틴이나 물리 상태가 새 상태를 건드릴 수 있습니다. `PooledInstance`는 활성화마다 `SpawnVersion`을 증가시키고, 지연 작업은 캡처한 버전과 현재 버전이 같을 때만 동작합니다. 공통 계층은 scale, Rigidbody velocity/angular velocity, Trail을 복원하고 `IPoolable` callback을 호출합니다. 각 컴포넌트의 `OnEnable/OnDisable`은 이동, 회전, 가속, Animator, SpriteRenderer, Registry 같은 고유 상태를 복원합니다.
 
 ## 재현
 

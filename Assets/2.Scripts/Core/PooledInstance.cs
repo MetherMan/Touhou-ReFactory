@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -13,6 +14,11 @@ public sealed class PooledInstance : MonoBehaviour
     private bool isSpawned;
     private int spawnVersion;
     private bool resetAnimatorOnNextSpawn;
+    private Vector3 initialLocalScale;
+    private Rigidbody2D cachedRigidbody2D;
+    private Rigidbody cachedRigidbody;
+    private TrailRenderer[] cachedTrails;
+    private IPoolable[] lifecycleCallbacks;
 
     public GameObject SourcePrefab => sourcePrefab;
     public bool IsSpawned => isSpawned;
@@ -21,14 +27,19 @@ public sealed class PooledInstance : MonoBehaviour
     internal void Initialize(GameObject prefab)
     {
         sourcePrefab = prefab;
-        isSpawned = true;
-        spawnVersion = 1;
+        isSpawned = false;
+        spawnVersion = 0;
+        initialLocalScale = transform.localScale;
+        CacheReusableState();
     }
 
     internal void PrepareForSpawn(Vector3 position, Quaternion rotation)
     {
         CancelDelayedReturn();
+        transform.SetParent(null, true);
         transform.SetPositionAndRotation(position, rotation);
+        transform.localScale = initialLocalScale;
+        ResetTransientState();
         isSpawned = true;
         spawnVersion++;
 
@@ -40,6 +51,7 @@ public sealed class PooledInstance : MonoBehaviour
 
         resetAnimatorOnNextSpawn = false;
         gameObject.SetActive(true);
+        NotifySpawned();
     }
 
     internal void ReturnAfter(float delay, bool resetAnimator)
@@ -64,7 +76,82 @@ public sealed class PooledInstance : MonoBehaviour
     internal void PrepareForPool()
     {
         CancelDelayedReturn();
+        NotifyReturned();
+        ResetTransientState();
         isSpawned = false;
+    }
+
+    private void CacheReusableState()
+    {
+        cachedRigidbody2D = GetComponent<Rigidbody2D>();
+        cachedRigidbody = GetComponent<Rigidbody>();
+        cachedTrails = GetComponentsInChildren<TrailRenderer>(true);
+
+        MonoBehaviour[] behaviours = GetComponentsInChildren<MonoBehaviour>(true);
+        var callbacks = new List<IPoolable>(behaviours.Length);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            if (behaviours[i] is IPoolable callback)
+            {
+                callbacks.Add(callback);
+            }
+        }
+
+        lifecycleCallbacks = callbacks.ToArray();
+    }
+
+    private void ResetTransientState()
+    {
+        if (cachedRigidbody2D != null)
+        {
+            cachedRigidbody2D.velocity = Vector2.zero;
+            cachedRigidbody2D.angularVelocity = 0f;
+        }
+
+        if (cachedRigidbody != null)
+        {
+            cachedRigidbody.velocity = Vector3.zero;
+            cachedRigidbody.angularVelocity = Vector3.zero;
+        }
+
+        if (cachedTrails == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < cachedTrails.Length; i++)
+        {
+            if (cachedTrails[i] != null)
+            {
+                cachedTrails[i].Clear();
+            }
+        }
+    }
+
+    private void NotifySpawned()
+    {
+        if (lifecycleCallbacks == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < lifecycleCallbacks.Length; i++)
+        {
+            lifecycleCallbacks[i]?.OnSpawnedFromPool();
+        }
+    }
+
+    private void NotifyReturned()
+    {
+        if (lifecycleCallbacks == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < lifecycleCallbacks.Length; i++)
+        {
+            lifecycleCallbacks[i]?.OnReturnedToPool();
+        }
     }
 
     private IEnumerator ReturnAfterDelay(float delay)

@@ -5,10 +5,11 @@
 ## 핵심 결과
 
 - 투사체·이펙트 공용 `GameObjectPool`과 프리팹별 Prewarm 적용
+- `IPoolable` 생명주기 계약과 Transform/Physics/Trail 자동 상태 복원
 - 재사용 객체의 지연 코루틴 오염을 막는 `SpawnVersion` 수명 검증
 - Wave 17개와 Boss/Beam/Moving Pattern을 ScriptableObject 에셋으로 완전 분리
 - Legacy Input API 제거, Input System 액션 맵 및 메인 메뉴 키 리바인딩 화면 도입
-- EditMode 26개, PlayMode 통합 테스트 6개 구성
+- EditMode 30개, PlayMode 통합 테스트 7개 구성
 - 동일한 200발 패턴 30회 실측과 PNG/JSON/Unity Profiler raw 증거 저장
 
 ## 실행 환경

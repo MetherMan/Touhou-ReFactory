@@ -9,13 +9,13 @@
 | 영역 | Before | After | 결과 |
 |---|---|---|---|
 | 탄막 수명 | 반복 Instantiate/Destroy | 공용 풀 + Prewarm | warm 구간 Instantiate 200 → 0 |
-| 풀 재사용 | 과거 코루틴이 재사용 객체를 조작 가능 | SpawnVersion 검사 | stale callback 차단 |
+| 풀 재사용 | 과거 코루틴·물리 상태가 다음 사용에 잔존 가능 | SpawnVersion + `IPoolable` + 공통 상태 복원 | stale callback·상태 누수 차단 |
 | 봄 대상 검색 | 태그 전체 검색 | CombatRegistry | 전역 검색 제거 |
 | Wave | GameScene 내부 직렬화 데이터 | `GameWaveSequence.asset` | 17 Wave 에셋화 |
 | Boss Pattern | Prefab 내부 배열 | Pattern Sequence 에셋 | 패턴 재사용·교체 가능 |
 | 입력 | `Input.GetAxis/GetKey` | Input System 액션 | 장치 추상화·리바인딩 |
 | UI 입력 | StandaloneInputModule | InputSystemUIInputModule | 새 입력 파이프라인 통일 |
-| 테스트 | 수동 플레이 | EditMode 26 + PlayMode 6 | 규칙과 씬 통합 검증 |
+| 테스트 | 수동 플레이 | EditMode 30 + PlayMode 7 | 규칙과 씬 통합 검증 |
 | 성능 주장 | 추정 | Profiler raw/JSON/PNG | 재현 가능한 근거 |
 
 ## 1. 전투 오브젝트 풀링
@@ -24,7 +24,9 @@
 
 풀 대상이 아닌 GameObject가 `Despawn`으로 들어오면 기존 `Destroy`로 안전하게 폴백합니다. 따라서 호출부를 단계적으로 전환할 수 있습니다.
 
-`SpawnVersion`은 풀링에서 가장 위험한 상태 오염을 막습니다. 지연 반환이나 패턴 코루틴이 시작 시점의 버전을 저장하고, 재개 시 현재 버전과 다르면 즉시 중단합니다.
+`PooledInstance`는 최초 생성 시 원래 scale, Rigidbody2D/Rigidbody, TrailRenderer, `IPoolable` 구현을 캐시합니다. 활성화 전 공통 물리·Trail 상태를 초기화하고 `OnSpawnedFromPool`, 반환 전 `OnReturnedToPool`을 호출합니다. 비활성 Stack 중간에 외부 파괴된 항목도 전수 제거해 잘못된 pool count와 부족한 Prewarm을 막습니다.
+
+`SpawnVersion`은 풀링에서 가장 위험한 상태 오염을 막습니다. 지연 반환이나 패턴 코루틴이 시작 시점의 버전을 저장하고, 재개 시 현재 버전과 다르면 즉시 중단합니다. 기존 `FlandreBeam`은 자동 반환을 `Start()`에서 한 번만 예약해 재사용 후 영구 활성화될 수 있었는데, 이를 `IPoolable.OnSpawnedFromPool()`로 옮겨 매 활성화마다 새 수명으로 예약하고 반환 시 취소하게 했습니다.
 
 ## 2. Wave/Pattern 데이터 완전 분리
 
@@ -56,21 +58,24 @@ EditMode는 Unity Scene 없이 검증할 수 있는 계산과 수명 계약에 �
 - 순환 메뉴 선택
 - CombatRegistry 등록/해제
 - Pool 재사용, Prewarm, SpawnVersion
+- scale/velocity/Trail 공통 복원과 `IPoolable` callback
+- Stack 중간의 destroyed entry 정리와 Prewarm 보충
 
 PlayMode는 프레임과 Scene이 필요한 통합 동작을 검증합니다.
 
 - 프레임을 건넌 풀 반환/재사용
+- 같은 Beam을 두 번 재사용해도 수명 종료 후 자동 반환
 - 동일 패턴 Prewarm
 - Profiler 산출물 생성
 - GameScene과 외부 Wave 에셋 연결
 - Input System 액션 로드
 - MainMenu 키 리바인딩 화면 연결
 
-최종 결과는 EditMode 26/26, PlayMode 6/6입니다.
+최종 결과는 EditMode 30/30, PlayMode 7/7입니다.
 
 ## 5. 실측 결과
 
-200발 동시 패턴을 30회 실행한 최종 Unity 측정에서 첫 burst 생성은 `3.813 → 0.877ms`, Main Thread 평균은 `6.212 → 5.417ms`, GC 평균은 `41,428 → 30,362B/frame`, 신규 생성은 `200 → 0`이었습니다. 전체 수치와 측정 한계는 [성능 문서](PERFORMANCE_OPTIMIZATION.md)에 기록했습니다.
+200발 동시 패턴을 30회 실행한 최종 Unity 측정에서 첫 burst 생성은 `6.092 → 0.883ms`, Spawn marker P95는 `1.247 → 1.002ms`, 신규 생성은 `200 → 0`이었습니다. cold/warm phase 사이에는 unload·GC와 Profiler logger 초기화를 측정 창 밖에서 완료했습니다. 전체 수치와 Editor 측정 한계는 [성능 문서](PERFORMANCE_OPTIMIZATION.md)에 기록했습니다.
 
 ## 6. 남은 리스크
 
