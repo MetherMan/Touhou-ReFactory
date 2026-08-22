@@ -46,7 +46,7 @@ Editor 전체 Main Thread 수치는 Profiler binary logger 같은 외부 노이�
 
 ## 보여줄 파일 순서
 
-1. `docs/PERFORMANCE_OPTIMIZATION.md` — 전후 수치와 캡처
+1. `docs/PERFORMANCE_OPTIMIZATION.md` — 최종 JSON 수치와 16:9 비교 차트, 동일 패턴 캡처
 2. `Assets/2.Scripts/Core/GameObjectPool.cs` — 풀 정책
 3. `Assets/2.Scripts/Core/PooledInstance.cs` / `IPoolable.cs` — 상태 복원과 SpawnVersion
 4. `Assets/2.Scripts/Boss/Beam/FlandreBeam.cs` — `Start` 기반 수명 버그의 생명주기 수정

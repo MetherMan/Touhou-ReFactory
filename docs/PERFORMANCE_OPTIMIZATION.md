@@ -15,9 +15,13 @@
 
 최신 동일 조건 실행에서는 신규 생성 제거와 첫 burst, Spawn marker 평균·P95가 함께 개선됐습니다. 다만 Editor 전체 Main Thread에는 에디터 작업과 Profiler binary logging이 포함됩니다. 최종 cold 실행에도 첫 logger frame의 10.6MB allocation 이상치가 있어 평균값은 대표 수치에서 제외했고, 전체 값은 가공하지 않은 JSON과 `.raw`에 남겼습니다. 풀 내부 확정 카운터(`Instantiate 200 → 0`), 전용 `PoolBenchmark.SpawnBurst` 마커와 P95를 중심으로 판단했습니다.
 
+![최종 JSON 대표 수치 비교](ProfilerCaptures/prewarm-comparison.png)
+
 ![예열 전 동일 패턴](ProfilerCaptures/without-prewarm.png)
 
 ![예열 후 동일 패턴](ProfilerCaptures/with-prewarm.png)
+
+위 PNG 두 장은 최종 raw/JSON과 별도로 실행한 같은 200발 시나리오의 Game View 자료입니다. 실행별 편차가 있는 오버레이 숫자는 대표 비교에 사용하지 않으며, 본문의 표와 SVG는 2026-08-22 12:14:44 UTC에 생성된 최종 `pool-prewarm-results.json` 값을 사용합니다.
 
 ## 측정 조건
 
