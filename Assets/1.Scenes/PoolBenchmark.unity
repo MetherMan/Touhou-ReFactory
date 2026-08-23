@@ -99,6 +99,10 @@ MonoBehaviour:
   iterations: 30
   burstSize: 200
   writeArtifacts: 1
+  projectileSprite: {fileID: 21300000, guid: af69eb4e6128d474bb45b0e4d42f6a43, type: 3}
+  backgroundSprite: {fileID: 21300000, guid: 5ea42aff9f4f95947a903982f5cbeae4, type: 3}
+  bossSprite: {fileID: 21300000, guid: 99b1d72d967a6554ea9b16d203998f9c, type: 3}
+  playerSprite: {fileID: 21300000, guid: a9edf4f81da831c45a4e43896929f40a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

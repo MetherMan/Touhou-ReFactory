@@ -1,41 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:45Z" duration="2.8392723">
-  <test-suite type="TestSuite" id="1013" name="TTOU HOUU PROJECT_SURVEQUEST" fullname="TTOU HOUU PROJECT_SURVEQUEST" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:45Z" duration="2.839272" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:52:00Z" duration="3.234846">
+  <test-suite type="TestSuite" id="1013" name="TTOU HOUU PROJECT_SURVEQUEST" fullname="TTOU HOUU PROJECT_SURVEQUEST" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:52:00Z" duration="3.234846" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
-    <test-suite type="Assembly" id="1009" name="TouhouRefactor.Tests.PlayMode.dll" fullname="C:/Users/c/AppData/Local/Temp/Touhou-ReFactory-validation-20260822-poolfix/Library/ScriptAssemblies/TouhouRefactor.Tests.PlayMode.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:45Z" duration="2.831414" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1009" name="TouhouRefactor.Tests.PlayMode.dll" fullname="C:/Users/c/AppData/Local/Temp/touhou-proof-20260823/Library/ScriptAssemblies/TouhouRefactor.Tests.PlayMode.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:52:00Z" duration="3.227009" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="108856" />
+        <property name="_PID" value="146692" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
       </properties>
-      <test-suite type="TestFixture" id="1001" name="RuntimeIntegrationTests" fullname="RuntimeIntegrationTests" classname="RuntimeIntegrationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:45Z" duration="2.829568" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestFixture" id="1001" name="RuntimeIntegrationTests" fullname="RuntimeIntegrationTests" classname="RuntimeIntegrationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:52:00Z" duration="3.224820" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-case id="1003" name="AutoReturningBeam_StillReturnsAfterReuse" fullname="RuntimeIntegrationTests.AutoReturningBeam_StillReturnsAfterReuse" methodname="AutoReturningBeam_StillReturnsAfterReuse" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1945247302" result="Passed" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:42Z" duration="0.114080" asserts="0">
+        <test-case id="1003" name="AutoReturningBeam_StillReturnsAfterReuse" fullname="RuntimeIntegrationTests.AutoReturningBeam_StillReturnsAfterReuse" methodname="AutoReturningBeam_StillReturnsAfterReuse" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1483853421" result="Passed" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:51:56Z" duration="0.114962" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="retryIteration" value="0" />
             <property name="repeatIteration" value="0" />
           </properties>
         </test-case>
-        <test-case id="1006" name="GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" fullname="RuntimeIntegrationTests.GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" methodname="GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1771248152" result="Passed" start-time="2026-08-22 12:14:42Z" end-time="2026-08-22 12:14:43Z" duration="0.595873" asserts="0">
-          <properties>
-            <property name="_JOINTYPE" value="UnityCombinatorial" />
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
-          <output><![CDATA[[CameraViewportAdjuster] Screen: 640x480
-]]></output>
-        </test-case>
-        <test-case id="1007" name="InputActions_LoadAllGameplayUiAndDialogueMaps" fullname="RuntimeIntegrationTests.InputActions_LoadAllGameplayUiAndDialogueMaps" methodname="InputActions_LoadAllGameplayUiAndDialogueMaps" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1650394088" result="Passed" start-time="2026-08-22 12:14:43Z" end-time="2026-08-22 12:14:43Z" duration="0.004633" asserts="0">
-          <properties>
-            <property name="retryIteration" value="0" />
-            <property name="repeatIteration" value="0" />
-          </properties>
-        </test-case>
-        <test-case id="1008" name="MainMenu_ProvidesAnAccessibleRebindingOverlay" fullname="RuntimeIntegrationTests.MainMenu_ProvidesAnAccessibleRebindingOverlay" methodname="MainMenu_ProvidesAnAccessibleRebindingOverlay" classname="RuntimeIntegrationTests" runstate="Runnable" seed="807291365" result="Passed" start-time="2026-08-22 12:14:43Z" end-time="2026-08-22 12:14:43Z" duration="0.189241" asserts="0">
+        <test-case id="1006" name="GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" fullname="RuntimeIntegrationTests.GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" methodname="GameplayScene_LoadsWithExternalWaveDataAndNoMissingComponents" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1242911539" result="Passed" start-time="2026-08-23 04:51:56Z" end-time="2026-08-23 04:51:57Z" duration="0.625085" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="retryIteration" value="0" />
@@ -44,14 +29,29 @@
           <output><![CDATA[[CameraViewportAdjuster] Screen: 640x480
 ]]></output>
         </test-case>
-        <test-case id="1002" name="PoolLifecycle_ReusesTheSameInstanceAcrossFrames" fullname="RuntimeIntegrationTests.PoolLifecycle_ReusesTheSameInstanceAcrossFrames" methodname="PoolLifecycle_ReusesTheSameInstanceAcrossFrames" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1829838181" result="Passed" start-time="2026-08-22 12:14:43Z" end-time="2026-08-22 12:14:43Z" duration="0.203798" asserts="0">
+        <test-case id="1007" name="InputActions_LoadAllGameplayUiAndDialogueMaps" fullname="RuntimeIntegrationTests.InputActions_LoadAllGameplayUiAndDialogueMaps" methodname="InputActions_LoadAllGameplayUiAndDialogueMaps" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1855726422" result="Passed" start-time="2026-08-23 04:51:57Z" end-time="2026-08-23 04:51:57Z" duration="0.005181" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1008" name="MainMenu_ProvidesAnAccessibleRebindingOverlay" fullname="RuntimeIntegrationTests.MainMenu_ProvidesAnAccessibleRebindingOverlay" methodname="MainMenu_ProvidesAnAccessibleRebindingOverlay" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1494031220" result="Passed" start-time="2026-08-23 04:51:57Z" end-time="2026-08-23 04:51:57Z" duration="0.197754" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[CameraViewportAdjuster] Screen: 640x480
+]]></output>
+        </test-case>
+        <test-case id="1002" name="PoolLifecycle_ReusesTheSameInstanceAcrossFrames" fullname="RuntimeIntegrationTests.PoolLifecycle_ReusesTheSameInstanceAcrossFrames" methodname="PoolLifecycle_ReusesTheSameInstanceAcrossFrames" classname="RuntimeIntegrationTests" runstate="Runnable" seed="835095750" result="Passed" start-time="2026-08-23 04:51:57Z" end-time="2026-08-23 04:51:58Z" duration="0.215573" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="retryIteration" value="0" />
             <property name="repeatIteration" value="0" />
           </properties>
         </test-case>
-        <test-case id="1005" name="ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" fullname="RuntimeIntegrationTests.ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" methodname="ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1084708333" result="Passed" start-time="2026-08-22 12:14:43Z" end-time="2026-08-22 12:14:44Z" duration="1.351607" asserts="0">
+        <test-case id="1005" name="ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" fullname="RuntimeIntegrationTests.ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" methodname="ProfilerBenchmark_WritesRawJsonAndScreenshotsForTheSamePattern" classname="RuntimeIntegrationTests" runstate="Runnable" seed="373321375" result="Passed" start-time="2026-08-23 04:51:58Z" end-time="2026-08-23 04:51:59Z" duration="1.671924" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="Category" value="ProfilerBenchmark" />
@@ -162,6 +162,7 @@ There are no audio listeners in the scene. Please ensure there is always one aud
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[PoolBenchmark] COLD / no prewarm | workload=200x30 | instantiate=200 | reused=5800 | first=6.118ms
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
@@ -229,6 +230,27 @@ There are no audio listeners in the scene. Please ensure there is always one aud
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[PoolBenchmark] WARM / prewarm enabled | workload=200x30 | instantiate=0 | reused=6000 | first=0.938ms
+[PoolBenchmark] RESULT | same workload=200x30 | instantiate 200->0 (-100.0%) | first burst 6.118->0.938ms (-84.7%)
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
@@ -252,7 +274,7 @@ There are no audio listeners in the scene. Please ensure there is always one aud
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 ]]></output>
         </test-case>
-        <test-case id="1004" name="SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" fullname="RuntimeIntegrationTests.SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" methodname="SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" classname="RuntimeIntegrationTests" runstate="Runnable" seed="1095894783" result="Passed" start-time="2026-08-22 12:14:44Z" end-time="2026-08-22 12:14:45Z" duration="0.356276" asserts="0">
+        <test-case id="1004" name="SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" fullname="RuntimeIntegrationTests.SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" methodname="SamePattern_PrewarmsOutsideMeasurementAndCreatesZeroDuringWarmPhase" classname="RuntimeIntegrationTests" runstate="Runnable" seed="60668190" result="Passed" start-time="2026-08-23 04:51:59Z" end-time="2026-08-23 04:52:00Z" duration="0.378507" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="retryIteration" value="0" />
@@ -281,6 +303,7 @@ There are no audio listeners in the scene. Please ensure there is always one aud
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[PoolBenchmark] COLD / no prewarm | workload=16x3 | instantiate=16 | reused=32 | first=0.779ms
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
@@ -304,6 +327,9 @@ There are no audio listeners in the scene. Please ensure there is always one aud
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[PoolBenchmark] WARM / prewarm enabled | workload=16x3 | instantiate=0 | reused=48 | first=0.135ms
+[PoolBenchmark] RESULT | same workload=16x3 | instantiate 16->0 (-100.0%) | first burst 0.779->0.135ms (-82.6%)
 There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
 Saving results to: C:/Users/c/AppData/LocalLow/DefaultCompany/TTOU HOUU PROJECT_SURVEQUEST\TestResults.xml
 ]]></output>

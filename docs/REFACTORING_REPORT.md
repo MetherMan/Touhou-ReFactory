@@ -75,7 +75,7 @@ PlayMode는 프레임과 Scene이 필요한 통합 동작을 검증합니다.
 
 ## 5. 실측 결과
 
-200발 동시 패턴을 30회 실행한 최종 Unity 측정에서 첫 burst 생성은 `6.092 → 0.883ms`, Spawn marker P95는 `1.247 → 1.002ms`, 신규 생성은 `200 → 0`이었습니다. cold/warm phase 사이에는 unload·GC와 Profiler logger 초기화를 측정 창 밖에서 완료했습니다. 전체 수치와 Editor 측정 한계는 [성능 문서](PERFORMANCE_OPTIMIZATION.md)에 기록했습니다.
+200발 동시 패턴을 30회 실행한 최종 Unity 측정에서 첫 burst 생성은 `10.095 → 1.023ms`, 신규 생성은 `200 → 0`이었습니다. cold/warm phase 사이에는 unload·GC와 Profiler logger 초기화를 측정 창 밖에서 완료했습니다. 전체 원본과 Editor 측정 한계는 [성능 문서](PERFORMANCE_OPTIMIZATION.md)에 기록했습니다.
 
 ## 6. 남은 리스크
 

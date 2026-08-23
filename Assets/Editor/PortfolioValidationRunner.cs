@@ -9,6 +9,7 @@ public static class PortfolioValidationRunner
     private const string BenchmarkScene = "Assets/1.Scenes/PoolBenchmark.unity";
     private const string RunningKey = "Touhou.PortfolioBenchmark.Running";
     private const string StartedTicksKey = "Touhou.PortfolioBenchmark.StartedTicks";
+    private const string AutoExitArgument = "-portfolioAutoExit";
     private const double TimeoutSeconds = 180d;
 
     [InitializeOnLoadMethod]
@@ -109,7 +110,7 @@ public static class PortfolioValidationRunner
         Unsubscribe();
         AssetDatabase.Refresh();
         Debug.Log("[PortfolioValidation] 완료: docs/ProfilerCaptures를 확인하세요.");
-        if (Application.isBatchMode)
+        if (ShouldExitEditor())
         {
             EditorApplication.Exit(0);
         }
@@ -125,9 +126,15 @@ public static class PortfolioValidationRunner
         {
             EditorApplication.isPlaying = false;
         }
-        if (Application.isBatchMode)
+        if (ShouldExitEditor())
         {
             EditorApplication.Exit(1);
         }
+    }
+
+    private static bool ShouldExitEditor()
+    {
+        return Application.isBatchMode ||
+               Array.Exists(Environment.GetCommandLineArgs(), argument => argument == AutoExitArgument);
     }
 }

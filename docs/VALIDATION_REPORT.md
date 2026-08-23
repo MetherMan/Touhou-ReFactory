@@ -5,8 +5,8 @@
 | 항목 | 결과 | 근거 |
 |---|---:|---|
 | Unity 스크립트 컴파일 | 통과 | Console compile error 0 |
-| EditMode | 30/30 통과 | [Test Runner XML](TestResults/editmode-results.xml), 0.104 s |
-| PlayMode 통합 | 7/7 통과 | [Test Runner XML](TestResults/playmode-results.xml), 2.839 s |
+| EditMode | 30/30 통과 | [Test Runner XML](TestResults/editmode-results.xml), 0.129 s |
+| PlayMode 통합 | 7/7 통과 | [Test Runner XML](TestResults/playmode-results.xml), 3.235 s |
 | GameScene 로드 | 통과 | Wave 17개, Player, missing component 없음 |
 | Input System | 통과 | Gameplay/UI/Dialogue map 및 action 로드 |
 | 풀 재사용 | 통과 | 동일 인스턴스·SpawnVersion, 상태 복원, callback, Beam 2회 자동 반환 |
@@ -43,4 +43,4 @@ Unity.exe -batchmode -projectPath <project-copy> -runTests -testPlatform EditMod
 Unity.exe -batchmode -projectPath <project-copy> -runTests -testPlatform PlayMode -testResults playmode-results.xml -logFile playmode.log
 ```
 
-batch mode는 JSON과 raw를 검증합니다. PNG 캡처는 그래픽 컨텍스트가 필요하므로 `Tools/Portfolio Validation/Run Pool Profiler Benchmark`를 일반 Editor 모드에서 별도로 실행합니다.
+PNG도 그래픽 장치가 있는 batch mode 또는 `Tools/Portfolio Validation/Run Pool Profiler Benchmark`에서 생성됩니다. `-nographics`에서는 JSON과 raw만 만들고 PNG는 건너뜁니다. Unity 6의 TMP 리소스 임포터가 headless 창을 열려는 환경 오류를 피하기 위해 PlayMode 최종 검증에는 `-nographics`를 사용하지 않았습니다.

@@ -5,6 +5,7 @@ using System.IO;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
+using UnityEngine.Rendering;
 
 [Serializable]
 public sealed class PoolBenchmarkPhaseResult
@@ -47,13 +48,21 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
     [SerializeField, Range(1, 256)] private int burstSize = 200;
     [SerializeField] private bool writeArtifacts = true;
 
+    [Header("Game View proof")]
+    [SerializeField] private Sprite projectileSprite;
+    [SerializeField] private Sprite backgroundSprite;
+    [SerializeField] private Sprite bossSprite;
+    [SerializeField] private Sprite playerSprite;
+
     private readonly List<GameObject> activeInstances = new List<GameObject>(256);
     private GameObject benchmarkPrefab;
     private GameObject benchmarkCamera;
+    private GameObject captureBackground;
+    private GameObject captureBoss;
+    private GameObject capturePlayer;
     private Texture2D benchmarkTexture;
     private Sprite benchmarkSprite;
-    private PoolBenchmarkPhaseResult displayedResult;
-    private string currentPhase = "Ready";
+    private bool ownsBenchmarkSprite;
     private bool isRunning;
 
     public bool IsComplete { get; private set; }
@@ -101,6 +110,7 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         benchmarkPrefab = new GameObject("PoolBenchmarkProjectilePrefab");
         CreateBenchmarkVisual();
         EnsureBenchmarkCamera();
+        CreateCaptureEnvironment();
 
         string artifactDirectory = GetArtifactDirectory();
         if (writeArtifacts)
@@ -134,18 +144,13 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
             withoutPrewarm = cold,
             withPrewarm = warm
         };
+        LogComparison(cold, warm);
 
-        if (writeArtifacts && !Application.isBatchMode)
+        if (writeArtifacts && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
         {
             // Repaint both results after their first pass has populated Unity's
             // dynamic font atlas.
-            yield return CaptureProofFrame("without-prewarm", cold, artifactDirectory);
-            GameObjectPool.ClearInactive();
-            yield return null;
-            yield return null;
-            yield return CaptureProofFrame("with-prewarm", warm, artifactDirectory);
-            displayedResult = warm;
-            currentPhase = "with-prewarm";
+            yield return CaptureProofFrames(cold, warm, artifactDirectory);
         }
 
         if (writeArtifacts)
@@ -158,10 +163,12 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         GameObjectPool.ClearInactive();
         Destroy(benchmarkPrefab);
         if (benchmarkCamera != null) Destroy(benchmarkCamera);
-        if (benchmarkSprite != null) Destroy(benchmarkSprite);
+        if (captureBackground != null) Destroy(captureBackground);
+        if (captureBoss != null) Destroy(captureBoss);
+        if (capturePlayer != null) Destroy(capturePlayer);
+        if (ownsBenchmarkSprite && benchmarkSprite != null) Destroy(benchmarkSprite);
         if (benchmarkTexture != null) Destroy(benchmarkTexture);
         benchmarkPrefab = null;
-        currentPhase = "Complete";
         isRunning = false;
         IsComplete = true;
     }
@@ -172,7 +179,6 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         string artifactDirectory,
         Action<PoolBenchmarkPhaseResult> completed)
     {
-        currentPhase = phase;
         GameObjectPool.ClearInactive();
         yield return null;
 
@@ -259,47 +265,141 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
             reusedCountDuringMeasurement = GameObjectPool.ReusedCount
         };
         completed(result);
-        displayedResult = result;
-
-        if (writeArtifacts && !Application.isBatchMode)
-        {
-            yield return CaptureProofFrame(phase, result, artifactDirectory);
-        }
+        LogPhaseResult(result);
     }
 
-    private IEnumerator CaptureProofFrame(
-        string phase,
-        PoolBenchmarkPhaseResult result,
+    private IEnumerator CaptureProofFrames(
+        PoolBenchmarkPhaseResult cold,
+        PoolBenchmarkPhaseResult warm,
         string artifactDirectory)
     {
-        displayedResult = result;
-        currentPhase = phase;
-        string screenshotPath = Path.Combine(artifactDirectory, phase + ".png");
-        if (File.Exists(screenshotPath))
-        {
-            File.Delete(screenshotPath);
-        }
+        string coldPath = Path.Combine(artifactDirectory, "without-prewarm.png");
+        string warmPath = Path.Combine(artifactDirectory, "with-prewarm.png");
+        if (File.Exists(coldPath)) File.Delete(coldPath);
+        if (File.Exists(warmPath)) File.Delete(warmPath);
 
         yield return null;
         yield return null;
-        SpawnCaptureBurst();
+        SetCaptureEnvironmentActive(false);
+        const float halfFrameOffset = 9.244444f;
+        List<GameObject> frameEnvironment = CreateFrameEnvironment(-halfFrameOffset);
+        frameEnvironment.AddRange(CreateFrameEnvironment(halfFrameOffset));
+        SpawnCaptureBurst(-halfFrameOffset, true);
+        SpawnCaptureBurst(halfFrameOffset, false);
+        GameObject coldDebugText = CreateCaptureDebugText("without-prewarm", cold, -halfFrameOffset);
+        GameObject warmDebugText = CreateCaptureDebugText("with-prewarm", warm, halfFrameOffset);
+        yield return null;
         Camera captureCamera = benchmarkCamera != null
             ? benchmarkCamera.GetComponent<Camera>()
             : Camera.main;
         if (captureCamera != null)
         {
-            captureCamera.Render();
-        }
-        yield return null;
-        ScreenCapture.CaptureScreenshot(screenshotPath);
-        // The PNG encoder is asynchronous in the Editor. Keep the proof objects
-        // alive long enough for the queued capture to consume a fully rendered frame.
-        for (int frame = 0; frame < 60; frame++)
-        {
-            yield return null;
+            WriteCameraFrames(
+                captureCamera,
+                coldPath,
+                warmPath);
         }
 
+        if (coldDebugText != null) Destroy(coldDebugText);
+        if (warmDebugText != null) Destroy(warmDebugText);
+        for (int i = 0; i < frameEnvironment.Count; i++) Destroy(frameEnvironment[i]);
         DespawnBurst();
+        yield return null;
+    }
+
+    private GameObject CreateCaptureDebugText(
+        string phase,
+        PoolBenchmarkPhaseResult result,
+        float horizontalOffset)
+    {
+        var textObject = new GameObject("PoolBenchmarkDebugText");
+        textObject.transform.position = new Vector3(-8.9f + horizontalOffset, 4.75f, -1f);
+        TextMesh textMesh = textObject.AddComponent<TextMesh>();
+        textMesh.anchor = TextAnchor.UpperLeft;
+        textMesh.alignment = TextAlignment.Left;
+        textMesh.fontSize = 48;
+        textMesh.characterSize = 0.06f;
+        textMesh.lineSpacing = 1.05f;
+        textMesh.color = Color.white;
+        textMesh.text = BuildCaptureDebugText(phase, result);
+        MeshRenderer renderer = textObject.GetComponent<MeshRenderer>();
+        renderer.sortingOrder = 1000;
+        return textObject;
+    }
+
+    private string BuildCaptureDebugText(string phase, PoolBenchmarkPhaseResult result)
+    {
+        string header = phase == "without-prewarm"
+            ? "[PoolBenchmark] BEFORE"
+            : "[PoolBenchmark] AFTER";
+        if (phase == "without-prewarm" || Report == null)
+        {
+            return header + "\n" +
+                   $"Instantiate: {result.instantiateCountDuringMeasurement}\n" +
+                   $"First Burst: {result.firstBurstSpawnMs:F3} ms";
+        }
+
+        double instantiateReduction = ReductionPercent(
+            Report.withoutPrewarm.instantiateCountDuringMeasurement,
+            Report.withPrewarm.instantiateCountDuringMeasurement);
+        double firstBurstReduction = ReductionPercent(
+            Report.withoutPrewarm.firstBurstSpawnMs,
+            Report.withPrewarm.firstBurstSpawnMs);
+        return header + "\n" +
+               $"Instantiate: {result.instantiateCountDuringMeasurement} (-{instantiateReduction:F1}%)\n" +
+               $"First Burst: {result.firstBurstSpawnMs:F3} ms (-{firstBurstReduction:F1}%)";
+    }
+
+    private static void WriteCameraFrames(
+        Camera cameraComponent,
+        string coldPath,
+        string warmPath)
+    {
+        const int frameWidth = 1920;
+        const int combinedWidth = frameWidth * 2;
+        const int height = 1080;
+        var renderTexture = new RenderTexture(combinedWidth, height, 24, RenderTextureFormat.ARGB32);
+        var combinedScreenshot = new Texture2D(combinedWidth, height, TextureFormat.RGB24, false);
+        var coldScreenshot = new Texture2D(frameWidth, height, TextureFormat.RGB24, false);
+        var warmScreenshot = new Texture2D(frameWidth, height, TextureFormat.RGB24, false);
+        RenderTexture previousActive = RenderTexture.active;
+        RenderTexture previousTarget = cameraComponent.targetTexture;
+        float previousAspect = cameraComponent.aspect;
+
+        try
+        {
+            cameraComponent.orthographic = true;
+            cameraComponent.orthographicSize = 5.2f;
+            cameraComponent.clearFlags = CameraClearFlags.SolidColor;
+            cameraComponent.backgroundColor = Color.black;
+            cameraComponent.transform.position = new Vector3(0f, 0f, -10f);
+            cameraComponent.transform.rotation = Quaternion.identity;
+            cameraComponent.aspect = (float)combinedWidth / height;
+            cameraComponent.targetTexture = renderTexture;
+            RenderTexture.active = renderTexture;
+            cameraComponent.Render();
+            RenderTexture.active = renderTexture;
+            combinedScreenshot.ReadPixels(new Rect(0f, 0f, combinedWidth, height), 0, 0);
+            combinedScreenshot.Apply();
+
+            coldScreenshot.SetPixels(combinedScreenshot.GetPixels(0, 0, frameWidth, height));
+            coldScreenshot.Apply();
+            File.WriteAllBytes(coldPath, coldScreenshot.EncodeToPNG());
+            warmScreenshot.SetPixels(combinedScreenshot.GetPixels(frameWidth, 0, frameWidth, height));
+            warmScreenshot.Apply();
+            File.WriteAllBytes(warmPath, warmScreenshot.EncodeToPNG());
+        }
+        finally
+        {
+            cameraComponent.targetTexture = previousTarget;
+            cameraComponent.aspect = previousAspect;
+            RenderTexture.active = previousActive;
+            renderTexture.Release();
+            Destroy(renderTexture);
+            Destroy(combinedScreenshot);
+            Destroy(coldScreenshot);
+            Destroy(warmScreenshot);
+        }
     }
 
     private void SpawnBurst()
@@ -311,16 +411,18 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         }
     }
 
-    private void SpawnCaptureBurst()
+    private void SpawnCaptureBurst(float horizontalOffset, bool clearExisting)
     {
-        activeInstances.Clear();
+        if (clearExisting) activeInstances.Clear();
         for (int i = 0; i < burstSize; i++)
         {
             var instance = new GameObject("PoolBenchmarkCaptureProjectile");
-            instance.transform.position = GetPatternPosition(i);
+            Vector3 position = GetPatternPosition(i);
+            position.x += horizontalOffset;
+            instance.transform.position = position;
             SpriteRenderer renderer = instance.AddComponent<SpriteRenderer>();
             renderer.sprite = benchmarkSprite;
-            renderer.color = new Color(0.31f, 0.86f, 1f, 1f);
+            renderer.color = Color.white;
             renderer.sortingOrder = 100;
             activeInstances.Add(instance);
         }
@@ -330,8 +432,12 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
     {
         int ringIndex = index % 5;
         float angle = (index / 5) * (Mathf.PI * 10f / burstSize) + ringIndex * 0.15f;
-        float radius = 1.2f + ringIndex * 0.65f;
-        return new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0f);
+        float radius = 0.9f + ringIndex * 0.72f;
+        Vector2 origin = new Vector2(0f, 2.1f);
+        return new Vector3(
+            origin.x + Mathf.Cos(angle) * radius,
+            origin.y + Mathf.Sin(angle) * radius,
+            0f);
     }
 
     private double MeasureSpawnBurst()
@@ -355,42 +461,36 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         activeInstances.Clear();
     }
 
-    private void OnGUI()
+    private static string GetPhaseLabel(string phase)
     {
-        var boxStyle = new GUIStyle(GUI.skin.box)
-        {
-            fontSize = 18,
-            alignment = TextAnchor.UpperCenter
-        };
-        boxStyle.normal.textColor = Color.white;
-        var labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 16 };
-        labelStyle.normal.textColor = Color.white;
+        if (phase == "without-prewarm") return "COLD / no prewarm";
+        if (phase == "with-prewarm") return "WARM / prewarm enabled";
+        return phase.ToUpperInvariant();
+    }
 
-        GUI.Box(new Rect(20f, 20f, 620f, 210f), "Object Pool Prewarm Profiler Benchmark", boxStyle);
-        GUI.Label(new Rect(40f, 58f, 580f, 28f), $"Phase: {currentPhase}", labelStyle);
-        GUI.Label(new Rect(40f, 88f, 580f, 28f), $"Same pattern: {iterations} iterations x {burstSize} simultaneous projectiles", labelStyle);
-        int instantiateCount = displayedResult != null
-            ? displayedResult.instantiateCountDuringMeasurement
-            : GameObjectPool.InstantiatedCount;
-        int reusedCount = displayedResult != null
-            ? displayedResult.reusedCountDuringMeasurement
-            : GameObjectPool.ReusedCount;
-        GUI.Label(new Rect(40f, 118f, 580f, 28f), $"Measured Instantiate: {instantiateCount} / Reused: {reusedCount}", labelStyle);
-        if (displayedResult != null)
-        {
-            GUI.Label(new Rect(40f, 148f, 580f, 28f),
-                $"First burst spawn {displayedResult.firstBurstSpawnMs:F3} ms / Avg {displayedResult.averageSpawnMs:F3} ms",
-                labelStyle);
-            GUI.Label(new Rect(40f, 178f, 580f, 28f),
-                $"Main Thread avg {displayedResult.averageMainThreadMs:F3} ms / P95 {displayedResult.p95MainThreadMs:F3} ms  |  GC avg {displayedResult.averageGcBytesPerFrame:N0} B",
-                labelStyle);
-        }
-        else if (Report != null)
-        {
-            GUI.Label(new Rect(40f, 148f, 580f, 28f),
-                $"P95 main thread  cold {Report.withoutPrewarm.p95MainThreadMs:F3} ms  |  warm {Report.withPrewarm.p95MainThreadMs:F3} ms",
-                labelStyle);
-        }
+    private static double ReductionPercent(double before, double after)
+    {
+        if (before <= 0d) return 0d;
+        return Math.Max(0d, (before - after) / before * 100d);
+    }
+
+    private void LogPhaseResult(PoolBenchmarkPhaseResult result)
+    {
+        Debug.Log(
+            $"[PoolBenchmark] {GetPhaseLabel(result.phase)} | " +
+            $"workload={result.burstSize}x{result.iterations} | " +
+            $"instantiate={result.instantiateCountDuringMeasurement} | reused={result.reusedCountDuringMeasurement} | " +
+            $"first={result.firstBurstSpawnMs:F3}ms");
+    }
+
+    private static void LogComparison(PoolBenchmarkPhaseResult cold, PoolBenchmarkPhaseResult warm)
+    {
+        Debug.Log(
+            $"[PoolBenchmark] RESULT | same workload={cold.burstSize}x{cold.iterations} | " +
+            $"instantiate {cold.instantiateCountDuringMeasurement}->{warm.instantiateCountDuringMeasurement} " +
+            $"(-{ReductionPercent(cold.instantiateCountDuringMeasurement, warm.instantiateCountDuringMeasurement):F1}%) | " +
+            $"first burst {cold.firstBurstSpawnMs:F3}->{warm.firstBurstSpawnMs:F3}ms " +
+            $"(-{ReductionPercent(cold.firstBurstSpawnMs, warm.firstBurstSpawnMs):F1}%)");
     }
 
     private static string GetArtifactDirectory()
@@ -400,6 +500,17 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
 
     private void CreateBenchmarkVisual()
     {
+        if (projectileSprite != null)
+        {
+            benchmarkSprite = projectileSprite;
+            ownsBenchmarkSprite = false;
+            SpriteRenderer gameSpriteRenderer = benchmarkPrefab.AddComponent<SpriteRenderer>();
+            gameSpriteRenderer.sprite = benchmarkSprite;
+            gameSpriteRenderer.sortingOrder = 100;
+            benchmarkPrefab.SetActive(false);
+            return;
+        }
+
         const int size = 16;
         benchmarkTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
         {
@@ -426,7 +537,91 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
             new Rect(0f, 0f, size, size),
             new Vector2(0.5f, 0.5f),
             100f);
-        benchmarkPrefab.AddComponent<SpriteRenderer>().sprite = benchmarkSprite;
+        ownsBenchmarkSprite = true;
+        SpriteRenderer fallbackRenderer = benchmarkPrefab.AddComponent<SpriteRenderer>();
+        fallbackRenderer.sprite = benchmarkSprite;
+        fallbackRenderer.sortingOrder = 100;
+        benchmarkPrefab.SetActive(false);
+    }
+
+    private void CreateCaptureEnvironment()
+    {
+        if (backgroundSprite != null)
+        {
+            captureBackground = CreateSpriteObject(
+                "PoolBenchmarkGameBackground",
+                backgroundSprite,
+                new Vector3(0f, 0f, 1f),
+                new Vector3(1.34f, 1.08f, 1f),
+                -100);
+        }
+
+        if (bossSprite != null)
+        {
+            captureBoss = CreateSpriteObject(
+                "PoolBenchmarkBoss",
+                bossSprite,
+                new Vector3(0f, 2.1f, 0f),
+                Vector3.one * 0.72f,
+                40);
+        }
+
+        if (playerSprite != null)
+        {
+            capturePlayer = CreateSpriteObject(
+                "PoolBenchmarkPlayer",
+                playerSprite,
+                new Vector3(0f, -4.05f, 0f),
+                Vector3.one * 0.68f,
+                60);
+        }
+    }
+
+    private void SetCaptureEnvironmentActive(bool active)
+    {
+        if (captureBackground != null) captureBackground.SetActive(active);
+        if (captureBoss != null) captureBoss.SetActive(active);
+        if (capturePlayer != null) capturePlayer.SetActive(active);
+    }
+
+    private List<GameObject> CreateFrameEnvironment(float horizontalOffset)
+    {
+        var objects = new List<GameObject>(3);
+        if (backgroundSprite != null)
+        {
+            objects.Add(CreateSpriteObject(
+                "PoolBenchmarkFrameBackground", backgroundSprite,
+                new Vector3(horizontalOffset, 0f, 1f), new Vector3(1.34f, 1.08f, 1f), -100));
+        }
+        if (bossSprite != null)
+        {
+            objects.Add(CreateSpriteObject(
+                "PoolBenchmarkFrameBoss", bossSprite,
+                new Vector3(horizontalOffset, 2.1f, 0f), Vector3.one * 0.72f, 40));
+        }
+        if (playerSprite != null)
+        {
+            objects.Add(CreateSpriteObject(
+                "PoolBenchmarkFramePlayer", playerSprite,
+                new Vector3(horizontalOffset, -4.05f, 0f), Vector3.one * 0.68f, 60));
+        }
+        return objects;
+    }
+
+    private static GameObject CreateSpriteObject(
+        string objectName,
+        Sprite sprite,
+        Vector3 position,
+        Vector3 scale,
+        int sortingOrder)
+    {
+        var instance = new GameObject(objectName);
+        instance.transform.position = position;
+        instance.transform.localScale = scale;
+        SpriteRenderer renderer = instance.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingOrder = sortingOrder;
+        return instance;
     }
 
     private void EnsureBenchmarkCamera()
@@ -442,7 +637,7 @@ public sealed class PoolPrewarmBenchmark : MonoBehaviour
         cameraComponent.orthographic = true;
         cameraComponent.orthographicSize = 5.2f;
         cameraComponent.clearFlags = CameraClearFlags.SolidColor;
-        cameraComponent.backgroundColor = new Color(0.015f, 0.02f, 0.04f, 1f);
+        cameraComponent.backgroundColor = Color.black;
         benchmarkCamera.transform.position = new Vector3(0f, 0f, -10f);
     }
 

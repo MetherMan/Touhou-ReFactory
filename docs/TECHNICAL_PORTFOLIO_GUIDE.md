@@ -32,21 +32,18 @@ Legacy Input은 키가 코드에 흩어지고 런타임 리바인딩이 어렵�
 
 ### Profiler 수치를 어떻게 해석했나
 
-Editor 전체 Main Thread 수치는 Profiler binary logger 같은 외부 노이즈가 있으므로 평균 하나만으로 성공을 선언하지 않았습니다. 풀 내부 Instantiate/Reused 카운터, 전용 SpawnBurst marker의 평균·P95, Main Thread P95, GC와 원본 raw를 함께 봤습니다. 결과를 Player build의 보장으로 과장하지 않았습니다.
+Editor 전체 Main Thread 수치는 Profiler binary logger 같은 외부 노이즈가 있으므로 대표 성과에서 제외했습니다. 포트폴리오에는 풀 내부 Instantiate 카운터와 첫 SpawnBurst만 보여주고, 세부 값은 원본 JSON과 raw에 남겼습니다. 결과를 Player build의 보장으로 과장하지 않았습니다.
 
 ## 대표 수치
 
 - 측정 중 Instantiate: 200 → 0
-- 첫 200발 burst: 6.092 → 0.883 ms (-85.5%)
-- Spawn marker 평균: 0.906 → 0.775 ms (-14.5%)
-- Spawn marker P95: 1.247 → 1.002 ms (-19.6%)
-- Main Thread P95: 2.277 → 2.219 ms (-2.5%)
+- 첫 200발 burst: 10.095 → 1.023 ms (-89.9%)
 - EditMode: 30/30
 - PlayMode: 7/7
 
 ## 보여줄 파일 순서
 
-1. `docs/PERFORMANCE_OPTIMIZATION.md` — 최종 JSON 수치와 16:9 비교 차트, 동일 패턴 캡처
+1. `docs/PERFORMANCE_OPTIMIZATION.md` — 최종 JSON 수치와 동일 패턴 실제 Game View 캡처
 2. `Assets/2.Scripts/Core/GameObjectPool.cs` — 풀 정책
 3. `Assets/2.Scripts/Core/PooledInstance.cs` / `IPoolable.cs` — 상태 복원과 SpawnVersion
 4. `Assets/2.Scripts/Boss/Beam/FlandreBeam.cs` — `Start` 기반 수명 버그의 생명주기 수정

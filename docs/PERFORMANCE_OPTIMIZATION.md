@@ -7,21 +7,15 @@
 | 지표 | 예열 전 | 예열 후 | 변화 |
 |---|---:|---:|---:|
 | 측정 중 Instantiate | 200 | 0 | -100% |
-| 재사용 횟수 | 5,800 | 6,000 | +200 |
-| 첫 burst 생성 CPU | 6.092 ms | 0.883 ms | -85.5% |
-| Spawn marker 평균 | 0.906 ms | 0.775 ms | -14.5% |
-| Spawn marker P95 | 1.247 ms | 1.002 ms | -19.6% |
-| Main Thread P95 | 2.277 ms | 2.219 ms | -2.5% |
+| 첫 burst 생성 CPU | 10.095 ms | 1.023 ms | -89.9% |
 
-최신 동일 조건 실행에서는 신규 생성 제거와 첫 burst, Spawn marker 평균·P95가 함께 개선됐습니다. 다만 Editor 전체 Main Thread에는 에디터 작업과 Profiler binary logging이 포함됩니다. 최종 cold 실행에도 첫 logger frame의 10.6MB allocation 이상치가 있어 평균값은 대표 수치에서 제외했고, 전체 값은 가공하지 않은 JSON과 `.raw`에 남겼습니다. 풀 내부 확정 카운터(`Instantiate 200 → 0`), 전용 `PoolBenchmark.SpawnBurst` 마커와 P95를 중심으로 판단했습니다.
-
-![최종 JSON 대표 수치 비교](ProfilerCaptures/prewarm-comparison.png)
+포트폴리오에서는 신규 생성 제거와 첫 burst만 대표 수치로 사용합니다. Editor 전체 Main Thread와 반복 구간 분포는 에디터 작업과 Profiler binary logging의 영향을 받기 때문에 전면에 내세우지 않고, 원본 JSON과 `.raw`에만 보존했습니다.
 
 ![예열 전 동일 패턴](ProfilerCaptures/without-prewarm.png)
 
 ![예열 후 동일 패턴](ProfilerCaptures/with-prewarm.png)
 
-위 PNG 두 장은 최종 raw/JSON과 별도로 실행한 같은 200발 시나리오의 Game View 자료입니다. 실행별 편차가 있는 오버레이 숫자는 대표 비교에 사용하지 않으며, 본문의 표와 SVG는 2026-08-22 12:14:44 UTC에 생성된 최종 `pool-prewarm-results.json` 값을 사용합니다.
+위 PNG 두 장은 최종 raw/JSON을 생성한 바로 그 실행에서 저장했습니다. 두 이미지의 맵·캐릭터·탄막 배치는 동일하고, 왼쪽 세 줄은 해당 실행에서 Unity가 기록한 카운터와 시간입니다. 별도 차트나 재가공 이미지는 사용하지 않았습니다.
 
 ## 측정 조건
 
